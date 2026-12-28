@@ -1,5 +1,5 @@
 /* =============================================================================
-   INCITING MINDS — "THE MEMORY CUT"
+   INCITING MINDS — "A DAY YOU CAN RETURN TO"
    No dependencies. All content comes from /assets/js/content.js (window.IM).
    ============================================================================= */
 (() => {
@@ -68,6 +68,11 @@
   };
   const storyRange = (s) => { const t = (s.scenes || []).map((c) => c.time); return t.length > 1 ? `${t[0]}–${t[t.length - 1]}` : t[0] || ""; };
   const sampleTag = (s, text = "Sample story") => (preview && s.sample ? `<span class="tag">${text}</span>` : "");
+  // Category marker: "Wedding", "Wedding · Haldi", "Pre-wedding"… (green for pre-wedding)
+  const catTag = (s) => (s.category ? `<span class="cat" data-cat="${/^pre/i.test(s.category) ? "pre" : "wedding"}">${esc(s.category)}</span>` : "");
+  // What made this day personal — a short handwritten note. Sample stories carry
+  // sample notes; replace them with real details (with the couple's permission).
+  const personalNote = (s, cls = "") => (s.personal ? `<p class="note ${cls}"><span class="visually-hidden">What made it theirs: </span>${esc(s.personal)}</p>` : "");
 
   /* ---------------------------------------------------------------------------
      Studio details — anything left blank is hidden, never a dead link
@@ -154,7 +159,7 @@
         io.unobserve(e.target);
       }), { rootMargin: "0px 0px -10% 0px", threshold: 0.01 })
     : null;
-  const observe = (scope = document) => $$("[data-wipe]:not(.is-in), [data-rise]:not(.is-in), .b-burst:not(.is-in)", scope).forEach((el) => {
+  const observe = (scope = document) => $$("[data-wipe]:not(.is-in), [data-rise]:not(.is-in), [data-settle]:not(.is-in), .b-burst:not(.is-in)", scope).forEach((el) => {
     if (!io) return el.classList.add("is-in");
     const target = el.hasAttribute("data-wipe") ? el.parentElement : el;
     if (target !== el) { if (!proxied.has(target)) proxied.set(target, []); proxied.get(target).push(el); }
@@ -207,13 +212,15 @@
   });
 
   /* =============================================================================
-     THE MEMORY CUT
+     THE WEDDING DAY, UNFOLDING — an album that turns its pages as you scroll
+     (wide screens) or swipe (small screens). Moments can always be chosen
+     directly on the timeline; the page is never scroll-locked.
      ============================================================================= */
   function renderCut() {
     const host = $("[data-cut]");
     const moments = home.cut || [];
     if (!host || !moments.length) return;
-    const section = host.closest(".cut");
+    const section = host.closest("section");
     const n = moments.length;
     const mins = moments.map((m) => toMin(m.time));
     const start = Math.floor(mins[0] / 60) * 60 - 30;
@@ -228,7 +235,7 @@
     const clips = moments.map((m, i) => {
       const a = pct(mins[i]);
       const b = i < n - 1 ? pct(mins[i + 1]) : 100;
-      return `<button class="clip" type="button" data-i="${i}" tabindex="${i === 0 ? 0 : -1}" aria-label="${esc(m.time)} — ${esc(m.title)}" style="left:${a.toFixed(3)}%;width:calc(${(b - a).toFixed(3)}% - 3px);background-image:url('${esc(sized(m.scene, 140, 1))}')"><span>${esc(m.time)}</span></button>`;
+      return `<button class="clip" type="button" data-i="${i}" tabindex="${i === 0 ? 0 : -1}" aria-label="${esc(m.time)} — ${esc(m.title)}" style="left:${a.toFixed(3)}%;width:${(b - a).toFixed(3)}%"><i class="clip__thumb" aria-hidden="true" style="background-image:url('${esc(sized(m.scene, 120, 1))}')"></i><span class="clip__t" aria-hidden="true">${esc(m.time)}</span></button>`;
     }).join("");
 
     host.style.setProperty("--n", n);
@@ -238,15 +245,15 @@
           ${moments.map((m, i) => `
           <article class="moment" id="cut-${esc(m.id)}" data-tempo="${esc(m.tempo || "quiet")}" aria-label="${esc(m.time)}, ${esc(m.title)}">
             <figure class="moment__scene">
-              <span class="moment__frame" aria-hidden="true">Frame ${pad(i * 41 + 14, 3)} · ${esc(m.time)}</span>
-              ${img(m.scene, { sizes: "(min-width: 900px) 68vw, 86vw", widths: [600, 900, 1300, 1800, 2400] })}
+              <div class="moment__photo">${img(m.scene, { sizes: "(min-width: 900px) 55vw, 86vw", widths: [600, 900, 1300, 1800, 2400] })}</div>
             </figure>
             <div class="moment__text">
-              ${m.detail ? `<figure class="moment__detail">${img(m.detail, { ar: 4 / 5, sizes: "200px", widths: [240, 400] })}</figure>` : ""}
+              ${m.detail ? `<figure class="moment__detail print tape">${img(m.detail, { ar: 4 / 5, sizes: "180px", widths: [240, 400] })}</figure>` : ""}
               <p class="moment__time">${esc(m.time)}</p>
               <h3 class="moment__title"><i aria-hidden="true"></i>${esc(m.title)}</h3>
               <p class="moment__line">${esc(m.line)}</p>
-              ${m.note ? `<p class="note moment__note"><span class="visually-hidden">Edit note: </span>${esc(m.note)}</p>` : ""}
+              ${m.note ? `<p class="note moment__note"><span class="visually-hidden">Note: </span>${esc(m.note)}</p>` : ""}
+              <p class="moment__page" aria-hidden="true">Page ${pad(i + 1)} of ${pad(n)}</p>
             </div>
           </article>`).join("")}
         </div>
@@ -378,70 +385,97 @@
      HOME
      ============================================================================= */
   function renderHome() {
-    // 1 · Opening frame
+    // 1 · Opening — three prints settle onto the page
     const op = home.opening || {};
-    const still = $("[data-open-still]");
-    if (still && op.image) {
-      still.innerHTML = img(op.image, { eager: true, sizes: "100vw", widths: [800, 1200, 1800, 2400, 3000] });
-      const label = $("[data-open-label]");
-      if (label) label.innerHTML = `<span>Frame 001</span><b>${esc(op.label || "")}</b>`;
-      const open = $(".open");
-      requestAnimationFrame(() => requestAnimationFrame(() => open.classList.add("is-in")));
+    const photos = $("[data-open-photos]");
+    if (photos && op.main) {
+      photos.innerHTML = `
+        <figure class="print open__p open__p--main">${img(op.main, { eager: true, ar: 4 / 5, sizes: "(min-width: 900px) 30vw, 60vw", widths: [500, 800, 1100, 1500] })}</figure>
+        ${op.second ? `<figure class="print open__p open__p--second">${img(op.second, { ar: 3 / 4, sizes: "(min-width: 900px) 20vw, 40vw", widths: [400, 700, 1000] })}</figure>` : ""}
+        ${op.detail ? `<figure class="print open__p open__p--detail tape">${img(op.detail, { ar: 1, sizes: "(min-width: 900px) 13vw, 30vw", widths: [300, 500] })}${op.note ? `<figcaption class="note">${esc(op.note)}</figcaption>` : ""}</figure>` : ""}`;
     }
+    const open = $(".open");
+    if (open) requestAnimationFrame(() => requestAnimationFrame(() => open.classList.add("is-in")));
 
-    // 3 · The story table — five fragments, five compositions
+    // 3 · Wedding stories — five stories, five compositions
     const table = $("[data-table]");
     if (table) {
       const picks = (home.table || []).map(storyBySlug).filter(Boolean);
-      const meta = (s) => `<div class="frag__meta">${sampleTag(s)}<span class="label">${esc(s.place)} · ${esc(s.season)} · ${(s.scenes || []).length} scenes</span></div>`;
+      const meta = (s) => `<div class="frag__meta">${catTag(s)}<span class="label">${esc(s.place)} · ${esc(s.season)}</span>${sampleTag(s)}</div>`;
       const layouts = [
         (s) => `<a class="frag frag--feature" href="${storyUrl(s)}">
-            <div class="marks"><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.table || s.cover, { ar: 4 / 3.1, sizes: "(min-width: 980px) 62vw, 100vw" })}</div><h3 class="frag__title">${esc(s.title)}</h3></div>
-            <div class="frag__body">${meta(s)}<p class="frag__intro">${esc(s.intro)}</p><span class="frag__go">Open the story ${ARROW}</span></div>
+            <div class="print"><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.table || s.cover, { ar: 4 / 3.1, sizes: "(min-width: 980px) 62vw, 100vw" })}</div><h3 class="frag__title">${esc(s.title)}</h3></div>
+            <div class="frag__body">${meta(s)}<p class="frag__intro">${esc(s.intro)}</p>${personalNote(s, "frag__note")}<span class="frag__go">Open the story ${ARROW}</span></div>
           </a>`,
         (s) => `<a class="frag frag--portrait" href="${storyUrl(s)}">
-            <div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 3 / 4.2, sizes: "(min-width: 980px) 22vw, 60vw", widths: [400, 700, 1000] })}</div>
-            ${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3>
+            <div class="print"><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 3 / 4.2, sizes: "(min-width: 980px) 22vw, 60vw", widths: [400, 700, 1000] })}</div></div>
+            ${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3>${personalNote(s, "frag__note")}
           </a>`,
         (s) => { const d = storyImages(s)[0] || s.cover; return `<a class="frag frag--pair" href="${storyUrl(s)}">
-            <div class="frag__imgs"><div class="frag__img" data-wipe>${img(d, { ar: 3 / 4, sizes: "12vw", widths: [300, 500] })}</div><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 4 / 5, sizes: "(min-width: 980px) 20vw, 50vw", widths: [400, 700, 1000] })}</div></div>
-            ${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3>
+            <div class="frag__imgs"><div class="print"><div class="frag__img" data-wipe>${img(d, { ar: 3 / 4, sizes: "12vw", widths: [300, 500] })}</div></div><div class="print"><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 4 / 5, sizes: "(min-width: 980px) 20vw, 50vw", widths: [400, 700, 1000] })}</div></div></div>
+            ${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3>${personalNote(s, "frag__note")}
           </a>`; },
         (s) => `<a class="frag frag--strip" href="${storyUrl(s)}">
-            <div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 2.39, sizes: "(min-width: 980px) 60vw, 100vw" })}</div>
-            <div>${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3><p class="frag__intro">${esc(s.intro)}</p><span class="frag__go">Open the story ${ARROW}</span></div>
+            <div class="print"><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 2.39, sizes: "(min-width: 980px) 60vw, 100vw" })}</div></div>
+            <div>${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3><p class="frag__intro">${esc(s.intro)}</p>${personalNote(s, "frag__note")}<span class="frag__go">Open the story ${ARROW}</span></div>
           </a>`,
         (s) => `<a class="frag frag--line" href="${storyUrl(s)}">
-            <div class="frag__img" style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 1, sizes: "110px", widths: [220, 330] })}</div>
-            <div><p class="frag__intro">“${esc(s.intro)}”</p><h3 class="frag__title">${esc(s.title)} ${ARROW}</h3>${meta(s)}</div>
+            <div class="print"><div class="frag__img" style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 1, sizes: "120px", widths: [240, 360] })}</div></div>
+            <div><p class="frag__intro">“${esc(s.intro)}”</p><h3 class="frag__title">${esc(s.title)} ${ARROW}</h3>${meta(s)}${personalNote(s, "frag__note")}</div>
           </a>`,
       ];
       table.innerHTML = picks.map((s, i) => layouts[i % layouts.length](s)).join("");
     }
 
-    // 4 · The moving image
+    // 5 · Films
     const reel = $("[data-reel]");
     if (reel) reel.innerHTML = filmBlock(filmBySlug(home.film) || films[0]);
 
-    // 5 · Notes from the edit
-    const edl = $("[data-edl]");
-    if (edl) edl.innerHTML = (home.details || []).map((d, i) => `
-      <li class="edl__row" data-rise>
-        <span class="edl__no">Edit ${pad(i + 1)}</span>
-        <span class="edl__time">${esc(d.time || "")}</span>
-        <p class="edl__text">${esc(d.text)}</p>
-        <div class="edl__img">${img(d.image, { ar: 3 / 2, sizes: "200px", widths: [300, 500] })}</div>
-      </li>`).join("");
+    // 6 · The future memory — one photograph, returned to over the years.
+    //     The same print appears three times on purpose: fresh, handled, old.
+    const fut = home.future || {};
+    const list = $("[data-future]");
+    if (list) list.innerHTML = (fut.returns || []).map((r, i) => `<li data-rise style="--d:${(i * 0.1).toFixed(2)}s"><span class="label">${esc(r.when)}</span><p>${esc(r.text)}</p></li>`).join("");
+    const prints = $("[data-future-prints]");
+    if (prints && fut.image) {
+      const r = fut.returns || [];
+      const notes = [r[r.length - 1], null, r[0]].map((x) => (x ? x.when.toLowerCase() : ""));
+      prints.setAttribute("data-settle", "");
+      prints.innerHTML = [1, 2, 3].map((k) => `<figure class="print future__print future__print--${k}"><div class="print__img">${img(fut.image, { ar: 4 / 5, sizes: "(min-width: 900px) 26vw, 60vw", widths: [400, 700, 1000], alt: "" })}</div>${notes[k - 1] ? `<figcaption class="note">${esc(notes[k - 1])}</figcaption>` : ""}</figure>`).join("");
+    }
 
-    // 6 · The invitation — the day's clips, and an empty one for yours
-    const track = $("[data-invite-track]");
-    if (track) track.innerHTML = (home.cut || []).map((m) => `<span style="background-image:url('${esc(sized(m.scene, 200, 1))}')"></span>`).join("") + `<span class="is-yours">Your day</span>`;
+    // 7 · Enquiry invitation
     const iDate = $("#i-date");
     if (iDate) {
       iDate.min = new Date().toISOString().slice(0, 10);
       const tbc = $('.invite__form input[name="tbc"]');
       tbc.addEventListener("change", () => { iDate.disabled = tbc.checked; if (tbc.checked) iDate.value = ""; });
     }
+  }
+
+  /* =============================================================================
+     SERVICES — home page and services.html share one renderer
+     ============================================================================= */
+  function renderServices() {
+    const list = IM.services || [];
+    $$("[data-services]").forEach((host) => {
+      const full = !!host.closest(".services--page");
+      host.innerHTML = `<ol class="svc-list">${list.map((s, i) => `
+        <li class="svc svc--${(i % 3) + 1}"${full ? ` id="${esc(s.id)}"` : ""}>
+          <div class="svc__imgs" data-settle>
+            ${s.images && s.images[0] ? `<figure class="print svc__a">${img(s.images[0], { sizes: "(min-width: 860px) 40vw, 90vw", widths: [500, 800, 1200, 1600] })}</figure>` : ""}
+            ${s.images && s.images[1] ? `<figure class="print svc__b${i % 3 === 0 ? " tape" : ""}">${img(s.images[1], { sizes: "(min-width: 860px) 20vw, 45vw", widths: [300, 500, 800] })}</figure>` : ""}
+          </div>
+          <div class="svc__text">
+            <span class="svc__no">${pad(i + 1)}</span>
+            <h3>${esc(s.title)}</h3>
+            <p class="svc__line">${esc(s.line)}</p>
+            <p>${esc(s.text)}</p>
+            ${full && s.keep ? `<p class="svc__keep"><span class="label">What you keep</span>${esc(s.keep)}</p>` : ""}
+            <a class="link" href="contact.html?service=${encodeURIComponent(s.enquire || s.title)}">Enquire about ${esc(s.title.toLowerCase())} ${ARROW}</a>
+          </div>
+        </li>`).join("")}</ol>`;
+    });
   }
 
   /* =============================================================================
@@ -458,8 +492,9 @@
           <span class="bin__no">S${pad(i + 1)}</span>
           <div>
             <h2 class="bin__title">${esc(s.title)}</h2>
-            <div class="bin__meta">${sampleTag(s)}<span class="label">${esc(s.place)} · ${esc(s.season)} · ${esc(s.days || "")}</span></div>
+            <div class="bin__meta">${catTag(s)}<span class="label">${esc(s.place)} · ${esc(s.season)}${s.days ? ` · ${esc(s.days)}` : ""}</span>${sampleTag(s)}</div>
             <p class="bin__intro">${esc(s.intro)}</p>
+            ${personalNote(s)}
           </div>
           <div class="bin__strip" style="--cols:${cols[i % cols.length]}">${frames.map((f, k) => `<span${k === 0 ? ` style="view-transition-name:${vtName(s.slug)}"` : ""}>${img(f, { sizes: "(min-width: 860px) 25vw, 50vw", widths: [400, 700, 1000] })}</span>`).join("")}</div>
         </a>
@@ -503,9 +538,9 @@
     };
     const sceneHTML = (sc, i) => {
       const loud = sc.tempo === "loud";
-      return `<section class="scene scene--${loud ? "loud" : "quiet"}" id="scene-${esc(sc.id)}"${loud ? ' data-hd="dark"' : ""} aria-labelledby="scene-${esc(sc.id)}-t">
+      return `<section class="scene scene--${loud ? "loud" : "quiet"}" id="scene-${esc(sc.id)}" aria-labelledby="scene-${esc(sc.id)}-t">
         <div class="scene__head wrap">
-          <p class="label">Scene ${pad(i + 1)} <span aria-hidden="true">·</span> ${esc(sc.time)} <span aria-hidden="true">·</span> <span class="scene__tempo">${loud ? "Fast cut" : "Slow"}</span></p>
+          <p class="label">Scene ${pad(i + 1)} <span aria-hidden="true">·</span> ${esc(sc.time)} <span aria-hidden="true">·</span> <span class="scene__tempo">${loud ? "Lively" : "Quiet"}</span></p>
           <p class="scene__time" aria-hidden="true">${esc(sc.time)}</p>
           <h2 id="scene-${esc(sc.id)}-t" data-rise>${esc(sc.title)}</h2>
           ${sc.text ? `<p class="scene__text" data-rise style="--d:0.1s">${esc(sc.text)}</p>` : ""}
@@ -533,7 +568,7 @@
       <section class="title-card" data-hd="dark" aria-labelledby="story-title">
         <figure class="title-card__img" style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { eager: true, sizes: "100vw", widths: [800, 1200, 1800, 2400] })}</figure>
         <div class="title-card__copy wrap">
-          <div class="title-card__top"><a class="link link--light" href="stories.html"><span aria-hidden="true">←</span> All stories</a>${sampleTag(s, "Sample story · temporary images")}</div>
+          <div class="title-card__top"><a class="link link--light" href="stories.html"><span aria-hidden="true">←</span> All stories</a>${catTag(s)}${sampleTag(s, "Sample story · temporary images")}</div>
           <h1 id="story-title">${esc(s.title)}</h1>
           <dl class="title-card__meta">${metaRow.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         </div>
@@ -541,6 +576,7 @@
       <section class="story-intro wrap" aria-label="Introduction">
         <p class="label">Story ${pad(idx + 1)} · ${scenes.length} scenes · ${esc(storyRange(s))}</p>
         <p data-rise>${esc(s.intro)}</p>
+        ${personalNote(s)}
       </section>
       <nav class="scenebar" aria-label="Scenes in this story">
         <ol>${scenes.map((sc) => `<li><a href="#scene-${esc(sc.id)}"><span>${esc(sc.time)}</span>${esc(sc.title)}</a></li>`).join("")}${filmInScenes ? "" : `<li><a href="#scene-film"><span>▶</span>The film</a></li>`}</ol>
@@ -548,7 +584,7 @@
       </nav>
       ${scenes.map(sceneHTML).join("")}
       ${filmScene}
-      <section class="after-story" data-hd="dark" aria-label="What's next">
+      <section class="after-story" aria-label="What's next">
         ${next && next !== s ? `<a class="next" href="${storyUrl(next)}">
           <div class="next__img" style="view-transition-name:${vtName(next.slug)}">${img(next.cover, { sizes: "(min-width: 760px) 45vw, 100vw" })}</div>
           <div class="next__copy">
@@ -558,7 +594,7 @@
           </div>
         </a>` : ""}
         <div class="after-story__enq wrap">
-          <p>Your day isn't on the timeline yet.</p>
+          <p>Tell us about your day.</p>
           <a class="btn" href="contact.html">Start your enquiry ${ARROW}</a>
         </div>
       </section>`;
@@ -646,7 +682,7 @@
         <div class="reel-row__text">
           <h3>${esc(f.title)}</h3>
           <span class="label">${esc(f.kind)} · ${esc(f.place)}${preview && f.sample ? " · sample" : ""}</span>
-          ${st ? `<a class="link link--light" href="${storyUrl(st)}">From the story “${esc(st.title)}” ${ARROW}</a>` : ""}
+          ${st ? `<a class="link" href="${storyUrl(st)}">From the story “${esc(st.title)}” ${ARROW}</a>` : ""}
         </div>
         ${filmFrame(f, { sizes: "(min-width: 760px) 45vw, 100vw" })}
       </li>`;
@@ -674,6 +710,10 @@
   function initForm() {
     const form = $("#enquiry-form");
     if (!form) return;
+    const pic = $("[data-enq-image]");
+    const c = IM.contact || {};
+    if (pic) pic.innerHTML = c.image ? `<div class="print__img">${img(c.image, { ar: 4 / 3, sizes: "300px", widths: [400, 700] })}</div>` : "";
+    if (pic && c.image) pic.classList.add("print", "tape");
     const date = $("#f-date"), tbc = $("#f-date-tbc"), approx = $("#f-approx-wrap");
     const slate = $("[data-slate-date]");
     date.min = new Date().toISOString().slice(0, 10);
@@ -682,6 +722,9 @@
     const q = new URLSearchParams(location.search);
     if (q.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(q.get("date"))) date.value = q.get("date");
     if (q.get("tbc")) tbc.checked = true;
+    // …and the service chosen on the home page or the services page
+    const svc = q.get("service");
+    if (svc) { const r = $$('input[name="looking_for"]', form).find((x) => x.value.toLowerCase() === svc.toLowerCase()); if (r) r.checked = true; }
 
     const pretty = (d) => new Date(`${d}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     const syncSlate = () => { if (slate) slate.textContent = tbc.checked ? "Date — to be fixed" : date.value ? `Date — ${pretty(date.value)}` : "Date —"; };
@@ -765,9 +808,9 @@
       const box = document.createElement("div");
       box.className = "done"; box.tabIndex = -1; box.setAttribute("role", "status");
       box.innerHTML = `
-        <p class="label">${delivered ? "Enquiry sent" : "Your clip is ready — but not sent"}</p>
+        <p class="label">${delivered ? "Enquiry sent" : "Your enquiry is ready — but not sent"}</p>
         <div class="done__clip">
-          <span class="label">New clip · ${esc(when)}${where ? ` · ${esc(where)}` : ""}</span>
+          <span class="label">Your enquiry · ${esc(when)}${where ? ` · ${esc(where)}` : ""}</span>
           <h2>${first ? `${esc(first)}'s` : "Your"} <em>wedding day</em></h2>
           <span class="label">${esc(String(data.get("looking_for") || ""))}</span>
         </div>
@@ -789,6 +832,7 @@
      ============================================================================= */
   let cutScroll = null;
   if (page === "home") { renderHome(); cutScroll = renderCut(); }
+  if (page === "home" || page === "services") renderServices();
   if (page === "stories") renderStories();
   if (page === "story") renderStory();
   if (page === "films") renderFilms();

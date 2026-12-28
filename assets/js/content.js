@@ -1,5 +1,5 @@
 /* =============================================================================
-   INCITING MINDS — "THE MEMORY CUT"
+   INCITING MINDS — "A DAY YOU CAN RETURN TO"
    SITE CONTENT & CONFIGURATION
    -----------------------------------------------------------------------------
    This is the ONE file to edit when replacing content. Every image, moment,
@@ -51,83 +51,121 @@ window.IM = {
      HOME
      --------------------------------------------------------------------------- */
   home: {
-    /* 1 · The opening frame — one strong still */
+    /* 1 · Opening — a layered arrangement of three photographs */
     opening: {
-      image: { src: "https://images.unsplash.com/photo-1621801306185-8c0ccf9c8eb8", alt: "Close on a couple's hands in low light: her mehndi, red bangles, his sleeve", focus: [0.5, 0.5], temp: true },
-      label: "07:42 — before anyone arrives",
+      main: { src: "https://images.unsplash.com/photo-1621801306185-8c0ccf9c8eb8", alt: "Close on a couple's joined hands: her mehndi, red bangles, his embroidered sleeve", focus: [0.55, 0.5], temp: true },
+      second: { src: "https://images.unsplash.com/photo-1599462616558-2b75fd26a283", alt: "The groom kisses the bride's forehead just after the vows", focus: [0.5, 0.35], temp: true },
+      detail: { src: "https://images.unsplash.com/photo-1722078497443-8b8797381034", alt: "An ivory safa with a gold chain, waiting on a table", temp: true },
+      note: "the moment just after",
     },
 
-    /* 2 · THE MEMORY CUT
-       The living timeline. Add, remove or reorder moments freely — the
-       timeline, ruler and navigation are generated from this list.
-         time   "HH:MM" (24h). Moments should run in order through the day.
-         title  chapter name shown on the timeline
-         line   one short caption — what the moment felt like
-         note   a tiny edit note (optional)
-         tempo  "quiet" | "loud" — sets how the scene cuts in
-         scene  the wide frame        detail  a close frame shown beside it
-       Times, captions and notes below are EDITABLE EXAMPLES, not a real wedding. */
+    /* 2 · The wedding day, unfolding — the album timeline.
+       Add, remove or reorder moments; the timeline is generated from this list.
+         time "HH:MM" (24h), in order through the day
+         title / line / note — chapter name, one caption, a small handwritten note
+         scene = the main photograph, detail = a close photograph beside it
+       Times and captions are EDITABLE EXAMPLES, not a real wedding. */
     cut: [
       {
-        id: "before", time: "07:12", title: "Before anyone arrives", tempo: "quiet",
+        id: "before", time: "07:12", title: "Anticipation",
         line: "Two outfits on a wall, still in the shade. Nobody is dressed yet.",
-        note: "hold this one a beat longer",
+        note: "the quiet before",
         scene: { src: "https://images.unsplash.com/photo-1724856605003-6a8fe56ee789", alt: "A red lehenga and an ivory sherwani hang side by side on a sunlit brick wall", focus: [0.5, 0.45], temp: true },
         detail: { src: "https://images.unsplash.com/photo-1722078514112-8fc9f3dc332e", alt: "A folded ivory and gold safa resting on a table in soft light", temp: true },
       },
       {
-        id: "glimpse", time: "10:48", title: "The first glimpse", tempo: "quiet",
+        id: "glimpse", time: "10:48", title: "The first glimpse",
         line: "She walks in under the veil. Somewhere behind us, someone starts crying first.",
         note: "his face, not hers",
         scene: { src: "https://images.unsplash.com/photo-1600685912448-8bc35c141e18", alt: "The bride, veiled in red, folds her hands as she arrives", focus: [0.5, 0.35], temp: true },
         detail: { src: "https://images.unsplash.com/photo-1587271315307-eaebc181c749", alt: "The bride looks down as her mother adjusts her maang tikka", temp: true },
       },
       {
-        id: "ceremony", time: "12:20", title: "The ceremony", tempo: "quiet",
+        id: "ceremony", time: "12:20", title: "The ceremony",
         line: "Smoke from the fire, the priest's voice, two families leaning in.",
-        note: "stay low. stay out of the way.",
+        note: "everyone holding their breath",
         scene: { src: "https://images.unsplash.com/photo-1612872642947-931dc3bcb5ac", alt: "Elders guide the groom through a ritual at the mandap", focus: [0.5, 0.4], temp: true },
         detail: { src: "https://images.unsplash.com/photo-1654156577076-e0350ba86cc1", alt: "The couple's joined hands in front of the sacred fire", temp: true },
       },
       {
-        id: "people", time: "16:05", title: "The people around them", tempo: "loud",
+        id: "people", time: "16:05", title: "Family & friends",
         line: "An aunt with opinions. A nephew who would not get off the horse.",
         note: "the real guest list",
         scene: { src: "https://images.unsplash.com/photo-1587012521796-6359d3678f2a", alt: "Women in red and gold saris gather around the bride, laughing", focus: [0.5, 0.4], temp: true },
         detail: { src: "https://images.unsplash.com/photo-1757598079921-8e71c7347a22", alt: "The groom on horseback with a young nephew sitting in front of him", temp: true },
       },
       {
-        id: "celebration", time: "20:40", title: "The celebration", tempo: "loud",
+        id: "celebration", time: "20:40", title: "Celebration",
         line: "The baraat arrives loud and late, exactly as it should.",
-        note: "cut on the drum",
+        note: "you can almost hear the dhol",
         scene: { src: "https://images.unsplash.com/photo-1781077128735-ee92e7377d78", alt: "The groom arrives in a lit carriage as fireworks go off", focus: [0.5, 0.45], temp: true },
         detail: { src: "https://images.unsplash.com/photo-1670296047577-36c2c1281a85", alt: "The groom dances with one arm raised during the baraat", temp: true },
       },
       {
-        id: "after", time: "23:35", title: "The quiet after", tempo: "quiet",
+        id: "after", time: "23:35", title: "The quiet after",
         line: "The music stops, a car door shuts, and it is finally just the two of them.",
-        note: "end here. no music.",
+        note: "keep this one",
         scene: { src: "https://images.unsplash.com/photo-1727430334140-c21dc3d415f1", alt: "The couple sit close in the back seat of a vintage car, in black and white", focus: [0.5, 0.5], temp: true },
         detail: { src: "https://images.unsplash.com/photo-1722952934708-749c22eb2e58", alt: "The couple stand together under warm string lights at night", temp: true },
       },
     ],
 
-    /* 3 · The story table — first slug is the large featured story */
-    table: ["winter-wedding-ahmedabad", "baraat-at-dusk", "haldi-morning", "pre-wedding-walk", "mehndi-evening"],
+    /* 3 · Stories shown on the home page — first slug is the featured story */
+    table: ["winter-wedding-ahmedabad", "pre-wedding-walk", "haldi-morning", "baraat-at-dusk", "mehndi-evening"],
 
-    /* 4 · The moving image — slug of a film below */
+    /* 5 · Featured film (slug from films below) */
     film: "under-the-lights",
 
-    /* 5 · The human details — how the studio works, as short edit notes.
-       EDITABLE: these describe an approach. Rewrite them in the studio's own
-       words so every line is true to how Inciting Minds actually works. */
-    details: [
-      { time: "09:05", text: "We photograph the person fixing the dupatta, not only the person wearing it.", image: { src: "https://images.unsplash.com/photo-1605009188444-6e07f066cf49", alt: "Mehndi-covered hands adjusting a pearl ring", temp: true } },
-      { time: "12:31", text: "Once the pheras begin we stop directing. No one hears \u201Clook here\u201D from us.", image: { src: "https://images.unsplash.com/photo-1735052713180-2dd81cbe3281", alt: "Close on the couple's hands, her mehndi against his sherwani", temp: true } },
-      { time: "17:48", text: "The laugh just before the toast is usually better than the toast. We keep both.", image: { src: "https://images.unsplash.com/photo-1635919254131-cbaa334ef53e", alt: "Family shower petals over the groom, everyone mid-laugh", temp: true } },
-      { time: "—", text: "Films are cut in the order the day happened, so years later they still play like a memory.", image: { src: "https://images.unsplash.com/photo-1644337111604-aa1816b542a1", alt: "A bride and groom sit together between rituals, relaxed", temp: true } },
-    ],
+    /* 6 · The future memory — the same photograph, returned to over the years.
+       The image repeats on purpose: it is one memory, revisited. */
+    future: {
+      image: { src: "https://images.unsplash.com/photo-1724847665609-c648e04dda32", alt: "A couple walk through a garden strung with evening lights", temp: true },
+      returns: [
+        { when: "The night itself", text: "You're too busy being in it to notice the lights in the trees." },
+        { when: "A few weeks later", text: "The photographs arrive. You see your father's face during the pheras for the first time." },
+        { when: "An anniversary", text: "You play the film again, and laugh at the same uncle at the same second." },
+        { when: "Years from now", text: "Someone who wasn't there yet asks who everyone is. You tell them the whole day." },
+      ],
+    },
   },
+
+  /* ---------------------------------------------------------------------------
+     SERVICES — shown on the home page and on services.html
+     `images` are two existing photographs per service. `enquire` pre-selects
+     the service on the enquiry form.
+     --------------------------------------------------------------------------- */
+  services: [
+    {
+      id: "photography", title: "Wedding photography", enquire: "Wedding photography",
+      line: "Every ritual, and the people around it.",
+      text: "We follow the whole day — the getting ready, the ceremony, the family, the dancing — and photograph it as it happens, so the people in it look like themselves.",
+      keep: "An edited collection of the day, in the order it happened, to look through and print for years.",
+      images: [
+        { src: "https://images.unsplash.com/photo-1587012521796-6359d3678f2a", alt: "Women in red and gold saris gather around the bride, laughing", temp: true },
+        { src: "https://images.unsplash.com/photo-1605009188444-6e07f066cf49", alt: "Mehndi-covered hands adjusting a pearl ring", temp: true },
+      ],
+    },
+    {
+      id: "films", title: "Wedding films", enquire: "Wedding film",
+      line: "The sound of the day, not only the sight of it.",
+      text: "Vows, speeches, the dhol at the baraat, your grandmother's laugh. A film keeps the voices and the movement that a photograph can only suggest.",
+      keep: "A wedding film cut in the order of the day, made to be watched again — not just once.",
+      images: [
+        { src: "https://images.unsplash.com/photo-1722952934531-8e6b39c6f928", alt: "The bride and groom smile beneath strings of warm lights", temp: true },
+        { src: "https://images.unsplash.com/photo-1670296047577-36c2c1281a85", alt: "The groom dances with one arm raised during the baraat", temp: true },
+      ],
+    },
+    {
+      id: "pre-wedding", title: "Pre-wedding shoots", enquire: "Pre-wedding shoot",
+      line: "Just the two of you, before everyone else arrives.",
+      text: "An unhurried shoot somewhere that means something to you — photographs, a short film, or both. It's also a good way to get comfortable with us before the big day.",
+      keep: "Photographs and/or a short film of the two of you, before the wedding.",
+      images: [
+        { src: "https://images.unsplash.com/photo-1735052712425-f44a4d4b6cd7", alt: "A couple embrace under a red lattice structure, framed by leaves", temp: true },
+        { src: "https://images.unsplash.com/photo-1735052713120-2323c8ac72e9", alt: "The bride twirls in her lehenga on a quiet road", temp: true },
+      ],
+    },
+  ],
 
   /* ---------------------------------------------------------------------------
      WEDDING STORIES — URL: /story.html?s=<slug>
@@ -152,6 +190,8 @@ window.IM = {
     {
       slug: "winter-wedding-ahmedabad",
       sample: true,
+      category: "Wedding",
+      personal: "her grandmother's ring, worn again",
       title: "Two days in December",
       couple: "Aanya & Kabir",   // SAMPLE NAMES
       place: "Ahmedabad",
@@ -221,7 +261,7 @@ window.IM = {
 
     /* ----- Shorter sample stories ----- */
     {
-      slug: "baraat-at-dusk", sample: true,
+      slug: "baraat-at-dusk", sample: true, category: "Wedding", personal: "the varmala where she had to jump",
       title: "A baraat at dusk", couple: "", place: "Gujarat", season: "Winter", days: "1 evening", coverage: "Photography & film",
       film: "baraat-at-night",
       intro: "Fireworks, a carriage, and a groom lifted so high during the varmala that the bride had to jump.",
@@ -243,7 +283,7 @@ window.IM = {
       ],
     },
     {
-      slug: "haldi-morning", sample: true,
+      slug: "haldi-morning", sample: true, category: "Wedding · Haldi", personal: "nobody stayed clean",
       title: "Turmeric everywhere", couple: "", place: "Ahmedabad", season: "Spring", days: "1 morning", coverage: "Photography",
       intro: "A haldi where nobody stayed clean for long, least of all the photographers.",
       cover: { src: "https://images.unsplash.com/photo-1681717165154-00750796278c", alt: "Family members pour haldi over the bride and groom, laughing", temp: true },
@@ -264,7 +304,7 @@ window.IM = {
       ],
     },
     {
-      slug: "pre-wedding-walk", sample: true,
+      slug: "pre-wedding-walk", sample: true, category: "Pre-wedding", personal: "one more spin",
       title: "A walk before the wedding", couple: "", place: "Ahmedabad", season: "Monsoon", days: "1 morning", coverage: "Photography & film",
       intro: "No schedule and one rule: if it stopped being fun, we'd stop. It didn't.",
       cover: { src: "https://images.unsplash.com/photo-1735052712425-f44a4d4b6cd7", alt: "A couple embrace under a red lattice structure, framed by leaves", temp: true },
@@ -281,7 +321,7 @@ window.IM = {
       ],
     },
     {
-      slug: "mehndi-evening", sample: true,
+      slug: "mehndi-evening", sample: true, category: "Wedding · Mehndi", personal: "her sister did the left hand",
       title: "Mehndi, late into the evening", couple: "", place: "Gujarat", season: "Winter", days: "1 evening", coverage: "Photography & film",
       intro: "Six hours of mehndi, two playlists fighting for the speaker, and a bride who refused to sit still.",
       cover: { src: "https://images.unsplash.com/photo-1730003873829-09b4b16444c1", alt: "Close-up of a bride's hands covered in intricate mehndi", temp: true },
@@ -299,7 +339,7 @@ window.IM = {
       ],
     },
     {
-      slug: "destination-by-the-river", sample: true,
+      slug: "destination-by-the-river", sample: true, category: "Wedding", personal: "two families, one riverbank",
       title: "By the river", couple: "", place: "Destination", season: "Autumn", days: "2 days", coverage: "Photography",
       intro: "Two families, one long drive, and a riverbank that became the meeting point for everyone.",
       cover: { src: "https://images.unsplash.com/photo-1630526720753-aa4e71acf67d", alt: "A couple in wedding attire stand on a rock beside a river", temp: true },
@@ -365,5 +405,8 @@ window.IM = {
   about: {
     portrait: null, // ADD a real studio/team photo: { src: "/assets/img/studio.jpg", alt: "…" }
     frame: { src: "https://images.unsplash.com/photo-1779475559689-a19f9c339352", alt: "A couple in wedding attire laugh together", temp: true },
+  },
+  contact: {
+    image: { src: "https://images.unsplash.com/photo-1619516388835-2b60acc4049e", alt: "A bride in a red sari stands among green trees", temp: true },
   },
 };
