@@ -4,97 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Enquire — Inciting Minds Wedding Photography & Films</title>
-  <meta name="description" content="Tell Inciting Minds about your wedding: date, city and a little about the two of you.">
-  <meta name="theme-color" content="#eee7da">
-  <!-- Social preview: once the site has its own domain, make og:image an absolute URL.
-       Replace /assets/img/og-image.jpg with a real Inciting Minds photograph (1200×630). -->
+  <meta name="description" content="Inciting Minds photographs and films weddings and pre-weddings in Ahmedabad, since 2017. Your wedding, in the order you'll remember it.">
+  <meta name="theme-color" content="#15110e">
+  <!-- Social preview: once the site has its own domain, make og:image an absolute URL
+       and replace /assets/img/og-image.jpg with a real Inciting Minds photograph (1200×630). -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Inciting Minds">
   <meta property="og:title" content="Enquire — Inciting Minds Wedding Photography & Films">
-  <meta property="og:description" content="Tell Inciting Minds about your wedding: date, city and a little about the two of you.">
+  <meta property="og:description" content="Inciting Minds photographs and films weddings and pre-weddings in Ahmedabad, since 2017. Your wedding, in the order you'll remember it.">
   <meta property="og:image" content="/assets/img/og-image.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_IN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Enquire — Inciting Minds Wedding Photography & Films">
-  <meta name="twitter:description" content="Tell Inciting Minds about your wedding: date, city and a little about the two of you.">
-  <meta name="twitter:image" content="/assets/img/og-image.jpg">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com"><!-- TEMPORARY: remove once real photos are hosted locally -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..500,0..100,0..1;1,9..144,300..500,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Kalam:wght@400&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>document.documentElement.classList.add("js")</script>
   <script src="assets/js/content.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </head>
-<body data-page="contact" data-tone="day">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="index.html" aria-label="Inciting Minds — home"><span class="brand__mark">Inciting <em>Minds</em></span><span class="brand__est">Ahmedabad · est. 2017</span></a>
-      <nav class="nav" aria-label="Main">
-        <ul class="nav__list">
-          <li><a class="nav__link" href="stories.html">Stories</a></li>
-          <li><a class="nav__link" href="films.html">Films</a></li>
-          <li><a class="nav__link" href="about.html">About</a></li>
-        </ul>
-        <a class="btn nav__cta" href="contact.html" aria-current="page">Enquire</a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="menu-toggle__text">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><span></span><span></span></span></button>
-      </nav>
-    </div>
+<body data-page="contact">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="hd" data-hd-bar>
+    <a class="hd__mark" href="index.html" aria-label="Inciting Minds — home"><span class="hd__name">Inciting Minds</span><span class="hd__meta">Ahmedabad · est. 2017</span></a>
+    <nav class="hd__nav" aria-label="Main"><a href="stories.html">Stories</a><a href="films.html">Films</a><a href="about.html">About</a><a class="hd__cta" href="contact.html" aria-current="page">Enquire</a></nav>
+    <button class="hd__menu" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
   </header>
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="menu" id="menu" hidden>
     <nav aria-label="Mobile">
-      <ol>
-        <li><a href="index.html">Home <span class="slate">The opening</span></a></li>
-        <li><a href="stories.html">Stories <span class="slate">The journal</span></a></li>
-        <li><a href="films.html">Films <span class="slate">Screening room</span></a></li>
-        <li><a href="about.html">About <span class="slate">The studio</span></a></li>
-        <li><a href="contact.html" aria-current="page">Enquire <span class="slate">Your day</span></a></li>
-      </ol>
+      <a href="index.html"><span>00:00</span>Home</a>
+      <a href="stories.html"><span>01:00</span>Stories</a>
+      <a href="films.html"><span>02:00</span>Films</a>
+      <a href="about.html"><span>03:00</span>About</a>
+      <a href="contact.html"><span>04:00</span>Enquire</a>
     </nav>
-    <div class="mobile-menu__foot">
-      <a class="link" data-link="instagram" href="https://www.instagram.com/weddingsbyim/">Instagram <span class="arrow" aria-hidden="true">→</span></a>
-      <span class="slate" style="color:#b7ab9b">Ahmedabad · since 2017</span>
-    </div>
+    <p class="menu__foot"><a data-link="instagram" data-text href="#">Instagram</a></p>
   </div>
+
   <main id="main">
-    <section class="page-head wrap" aria-labelledby="page-title">
-      <div class="page-head__grid">
-        <div class="page-head__title">
-          <span class="slate" data-reveal>Enquire · a new page</span>
-          <h1 class="display" id="page-title" data-reveal style="--d:.06s">Tell us about <em>your day.</em></h1>
-        </div>
-        <div class="page-head__aside" data-reveal style="--d:.14s"><p>Share as much as you know. If the date isn't confirmed yet, that's completely fine — tell us roughly when.</p></div>
-      </div>
-    </section>
-    <section class="wrap enquiry" aria-label="Enquiry">
-      <aside class="enquiry__aside" aria-label="What happens next and other ways to reach us">
-        <div class="frame" id="contact-image" data-reveal="develop"></div>
-        <ol>
-          <li><span class="slate">01</span><span>You send this page — it takes a couple of minutes.</span></li>
-          <li><span class="slate">02</span><span>We reply about availability for your date.</span></li>
-          <li><span class="slate">03</span><span>We talk through your celebrations and what you'd like.</span></li>
+    <section class="enq wrap" aria-labelledby="pg-title">
+      <div class="enq__side">
+        <p class="label">The next chapter</p>
+        <h1 id="pg-title">Tell us about <em>your day.</em></h1>
+        <p class="enq__lede">Share as much as you know. If the date isn't fixed yet, that's completely fine — tell us roughly when.</p>
+        <ol class="enq__next">
+          <li><span class="label">01</span>You send this — it takes about two minutes.</li>
+          <li><span class="label">02</span>We reply about availability for your date.</li>
+          <li><span class="label">03</span>We talk through your celebrations and what you'd like.</li>
         </ol>
-        <dl>
-          <div><dt class="slate">Instagram</dt><dd><a data-link="instagram" data-text href="https://www.instagram.com/weddingsbyim/">@weddingsbyim</a></dd></div>
-          <div data-optional><dt class="slate">Email</dt><dd><a data-link="email" data-text href="#">Email</a></dd></div>
-          <div data-optional><dt class="slate">WhatsApp</dt><dd><a data-link="whatsapp" data-text href="#">WhatsApp</a></dd></div>
-          <div><dt class="slate">Studio</dt><dd>Ahmedabad, Gujarat</dd></div>
-        </dl>
-      </aside>
-      <div class="enquiry__main">
-        <!--
-          ENQUIRY FORM — validates in the browser. To actually receive enquiries, set
-          IM.form.endpoint in assets/js/content.js (Formspree, Getform, Basin or your own backend).
-          Until then, the success state says plainly that NOTHING was sent.
-        -->
-        <div class="page-card" data-reveal>
-          <div class="page-card__head"><span class="slate">Page one · your day</span><span class="slate">Fields marked <span style="color:var(--sindoor)">*</span> are needed</span></div>
+        <div class="enq__direct">
+          <p class="label">Or reach us directly</p>
+          <a data-link="instagram" data-text href="#">Instagram</a>
+          <span data-optional><a data-link="email" data-text href="#">Email</a></span>
+          <span data-optional><a data-link="whatsapp" data-text href="#">WhatsApp</a></span>
+        </div>
+      </div>
+      <div class="enq__sheet">
+        <div class="enq__slate" aria-hidden="true"><span>Enquiry</span><span data-slate-date>Date —</span><span>Take 1</span></div>
           <form class="form" id="enquiry-form" novalidate>
             <div class="field">
               <label for="f-name">Your name<span class="req" aria-hidden="true">*</span></label>
@@ -152,36 +121,37 @@
               <button class="btn" type="submit"><span class="btn__text">Send enquiry</span> <span class="arrow" aria-hidden="true">→</span></button>
             </div>
           </form>
-        </div>
+
       </div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="endcard">
-        <span class="slate">— End of reel —</span>
-        <p class="endcard__mark">Inciting <em>Minds</em></p>
-        <p>Wedding photography and films, made in Ahmedabad since 2017. Weddings and pre-weddings first; commercial and event work too.</p>
+  <footer class="end" data-hd="dark">
+    <div class="end__top wrap">
+      <p class="label"><span class="rec" aria-hidden="true"></span>Final frame · 23:59</p>
+      <p class="end__line">Every wedding ends somewhere quiet. <em>Ours start with a message.</em></p>
+      <a class="btn btn--light" href="contact.html">Start your enquiry <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="end__grid wrap">
+      <nav class="end__col" aria-label="Footer">
+        <p class="label">The site</p>
+        <a href="stories.html">Stories</a><a href="films.html">Films</a><a href="about.html">About</a><a href="contact.html">Enquire</a>
+      </nav>
+      <div class="end__col">
+        <p class="label">Find us</p>
+        <a data-link="instagram" data-text href="#">Instagram</a>
+        <span data-optional><a data-link="email" data-text href="#">Email</a></span>
+        <span data-optional><a data-link="whatsapp" data-text href="#">WhatsApp</a></span>
       </div>
-      <div class="footer__grid">
-        <ul>
-          <li><a href="stories.html">Stories</a></li>
-          <li><a href="films.html">Films</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a href="contact.html">Enquire</a></li>
-        </ul>
-        <ul>
-          <li><a data-link="instagram" data-text href="https://www.instagram.com/weddingsbyim/">@weddingsbyim</a></li>
-          <li data-optional><a data-link="email" data-text href="#">Email</a></li>
-          <li data-optional><a data-link="whatsapp" href="#">WhatsApp</a></li>
-        </ul>
-        <div class="footer__small">
-          <span>© <span data-year>2026</span> Inciting Minds · Ahmedabad, Gujarat</span>
-          <span data-preview-note hidden>Preview build — photographs are temporary placeholders, not Inciting Minds' work.</span>
-        </div>
+      <div class="end__col">
+        <p class="label">Studio</p>
+        <p>Wedding &amp; pre-wedding photography and films. Ahmedabad, Gujarat. Since 2017.</p>
       </div>
     </div>
+    <div class="end__mark wrap" aria-hidden="true">Inciting Minds</div>
+    <div class="end__base wrap">
+      <span>© <span data-year>2026</span> Inciting Minds</span>
+      <span data-preview-note hidden>Preview build — every photograph is a temporary stock image, not Inciting Minds' work. Stories and films are samples.</span>
+    </div>
   </footer>
-  <noscript><p class="wrap" style="padding-block:2rem">Some galleries on this site need JavaScript. You can also see our work on <a href="https://www.instagram.com/weddingsbyim/">Instagram</a>.</p></noscript>
 </body>
 </html>

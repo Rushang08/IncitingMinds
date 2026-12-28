@@ -1,12 +1,11 @@
 /* =============================================================================
-   INCITING MINDS — "A DAY, UNFOLDING"
-   No dependencies. Content comes from /assets/js/content.js (window.IM).
+   INCITING MINDS — "THE MEMORY CUT"
+   No dependencies. All content comes from /assets/js/content.js (window.IM).
    ============================================================================= */
 (() => {
   "use strict";
 
   const IM = window.IM || {};
-  const root = document.documentElement;
   const body = document.body;
   const page = body.dataset.page;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -15,33 +14,39 @@
   const stories = IM.stories || [];
   const films = IM.films || [];
   const studio = IM.studio || {};
+  const home = IM.home || {};
+  const preview = !!IM.previewMode;
 
   /* ---------------------------------------------------------------------------
      Helpers
      --------------------------------------------------------------------------- */
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const pad = (n) => String(n).padStart(2, "0");
-  const arrow = '<span class="arrow" aria-hidden="true">→</span>';
-  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l15-8.5z" fill="currentColor"/></svg>';
+  const pad = (n, l = 2) => String(n).padStart(l, "0");
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const ARROW = '<span aria-hidden="true">→</span>';
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" fill="currentColor"/></svg>';
+  const LOOP = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 5 C80 4 97 24 95 51 C93 79 72 96 46 95 C20 94 4 73 6 47 C8 21 28 6 58 8"/></svg>';
   const isUnsplash = (src) => /images\.unsplash\.com/.test(src || "");
+  const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+  const fmt = (min) => `${pad(Math.floor(min / 60) % 24)}:${pad(Math.floor(min % 60))}`;
+  const vtName = (slug) => `s-${String(slug).replace(/[^a-z0-9-]/gi, "")}`;
+  const scrollBehavior = reduceMotion ? "auto" : "smooth";
 
   /** Sized URL — Unsplash images are resized/cropped on their CDN; local files pass through. */
   const sized = (image, w, ar) => {
-    const src = image.src;
-    if (!isUnsplash(src)) return src;
+    if (!isUnsplash(image.src)) return image.src;
     const h = ar ? `&h=${Math.round(w / ar)}` : "";
     const crop = image.focus ? `crop=focalpoint&fp-x=${image.focus[0]}&fp-y=${image.focus[1]}` : "crop=faces,entropy";
-    return `${src}?auto=format&fit=crop&${crop}&w=${w}${h}&q=72`;
+    return `${image.src}?auto=format&fit=crop&${crop}&w=${w}${h}&q=72`;
   };
 
-  /** Responsive <img>. ar = width/height (reserves space, sets crop). */
-  const img = (image, { ar, sizes = "100vw", eager = false, parallax = false, widths = [480, 800, 1200, 1600, 2200], alt } = {}) => {
+  /** Responsive <img>. ar = width/height crop on the CDN (optional). */
+  const img = (image, { ar, sizes = "100vw", eager = false, widths = [480, 800, 1200, 1600, 2200], alt } = {}) => {
     if (!image) return "";
     const srcset = isUnsplash(image.src) ? widths.map((w) => `${sized(image, w, ar)} ${w}w`).join(", ") : "";
     const dims = ar ? `width="1200" height="${Math.round(1200 / ar)}"` : "";
-    return `<img src="${esc(sized(image, 1200, ar))}"${srcset ? ` srcset="${esc(srcset)}" sizes="${esc(sizes)}"` : ""} ${dims} alt="${esc(alt ?? image.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-fade${parallax ? ' data-parallax="0.05"' : ""}>`;
+    return `<img src="${esc(sized(image, widths[Math.min(2, widths.length - 1)], ar))}"${srcset ? ` srcset="${esc(srcset)}" sizes="${esc(sizes)}"` : ""} ${dims} alt="${esc(alt ?? image.alt ?? "")}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-fade>`;
   };
-
   const settleImages = (scope = document) => {
     $$("img[data-fade]:not(.is-loaded)", scope).forEach((el) => {
       const done = () => el.classList.add("is-loaded");
@@ -51,532 +56,635 @@
   };
 
   const storyUrl = (s) => `story.html?s=${encodeURIComponent(s.slug)}`;
-  const filmBySlug = (slug) => films.find((f) => f.slug === slug);
   const storyBySlug = (slug) => stories.find((s) => s.slug === slug);
-  const chapterTimes = (s) => (s.chapters || []).map((c) => c.time).filter(Boolean);
-  const dayRange = (s) => { const t = chapterTimes(s); return t.length ? `${t[0]}–${t[t.length - 1]}` : ""; };
+  const filmBySlug = (slug) => films.find((f) => f.slug === slug);
+  const storyImages = (s) => {
+    const out = [];
+    (s.scenes || []).forEach((sc) => (sc.blocks || []).forEach((b) => {
+      if (b.image) out.push(b.image);
+      (b.images || b.frames || []).forEach((i) => out.push(i));
+    }));
+    return out;
+  };
+  const storyRange = (s) => { const t = (s.scenes || []).map((c) => c.time); return t.length > 1 ? `${t[0]}–${t[t.length - 1]}` : t[0] || ""; };
+  const sampleTag = (s, text = "Sample story") => (preview && s.sample ? `<span class="tag">${text}</span>` : "");
 
   /* ---------------------------------------------------------------------------
-     Studio details — hide anything left blank
+     Studio details — anything left blank is hidden, never a dead link
      --------------------------------------------------------------------------- */
   const links = {
     instagram: studio.instagram,
     email: studio.email ? `mailto:${studio.email}` : "",
     whatsapp: studio.whatsapp ? `https://wa.me/${String(studio.whatsapp).replace(/\D/g, "")}` : "",
   };
-  $$("[data-link]").forEach((el) => {
+  const wireLinks = (scope = document) => $$("[data-link]", scope).forEach((el) => {
     const key = el.dataset.link;
     const href = links[key];
     const wrapper = el.closest("[data-optional]") || el;
     if (!href) { wrapper.hidden = true; return; }
     el.href = href;
     if (key !== "email") { el.target = "_blank"; el.rel = "noopener"; }
-    if (el.hasAttribute("data-text")) el.textContent = key === "email" ? studio.email : key === "instagram" ? studio.instagramHandle : `+${studio.whatsapp}`;
+    if (el.hasAttribute("data-text")) el.textContent = key === "email" ? studio.email : key === "instagram" ? `Instagram ${studio.instagramHandle || ""}`.trim() : `WhatsApp +${String(studio.whatsapp).replace(/\D/g, "")}`;
   });
+  wireLinks();
+  if (preview) $$("[data-preview-note], [data-preview-inline]").forEach((el) => (el.hidden = false));
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
-  if (IM.previewMode) $$("[data-preview-note]").forEach((el) => (el.hidden = false));
 
   /* ---------------------------------------------------------------------------
-     Opening moment — brief, skippable, once per session, never blocks the header
+     Header: light/dark over the section beneath it, solid after scrolling,
+     tucks away while reading down, returns on the way up
      --------------------------------------------------------------------------- */
-  const opening = $(".opening");
-  if (opening && root.classList.contains("intro")) {
-    let ended = false;
-    const end = () => {
-      if (ended) return;
-      ended = true;
-      opening.classList.add("is-leaving");
-      try { sessionStorage.setItem("im-opened", "1"); } catch (e) {}
-      setTimeout(() => { root.classList.remove("intro"); opening.remove(); startSpread(); }, 1100);
-      ["wheel", "touchstart", "keydown"].forEach((t) => window.removeEventListener(t, end));
-    };
-    $(".opening__skip", opening)?.addEventListener("click", end);
-    opening.addEventListener("click", end);
-    ["wheel", "touchstart", "keydown"].forEach((t) => window.addEventListener(t, end, { passive: true }));
-    setTimeout(end, 2300);
-  } else opening?.remove();
-
-  function startSpread() { $(".spread")?.classList.add("is-ready"); }
-
-  /* ---------------------------------------------------------------------------
-     Header
-     --------------------------------------------------------------------------- */
-  const header = $(".site-header");
+  const hd = $("[data-hd-bar]");
   let lastY = window.scrollY;
+  let menuOpen = false;
+  const darkUnder = (y) => $$('[data-hd="dark"]').some((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
   const updateHeader = () => {
+    if (!hd) return;
     const y = window.scrollY;
-    header.classList.toggle("is-solid", y > 30);
-    if (!body.classList.contains("menu-open")) {
-      if (y > 500 && y > lastY + 4) header.classList.add("is-hidden");
-      else if (y < lastY - 4 || y < 500) header.classList.remove("is-hidden");
+    const h = hd.offsetHeight;
+    hd.classList.toggle("on-dark", darkUnder(h / 2));
+    hd.classList.toggle("is-solid", y > 24);
+    if (!menuOpen) {
+      if (y > 420 && y > lastY + 6) hd.classList.add("is-hidden");
+      else if (y < lastY - 6 || y < 420) hd.classList.remove("is-hidden");
     }
+    body.classList.toggle("hd-visible", !hd.classList.contains("is-hidden"));
     lastY = y;
   };
 
-  /* ---------------------------------------------------------------------------
-     Mobile menu
-     --------------------------------------------------------------------------- */
-  const toggle = $(".menu-toggle");
-  const menu = $("#mobile-menu");
-  const setMenu = (open) => {
-    body.classList.toggle("menu-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    $(".menu-toggle__text", toggle).textContent = open ? "Close" : "Menu";
-    menu.setAttribute("aria-hidden", String(!open));
-    $$("a", menu).forEach((a) => (a.tabIndex = open ? 0 : -1));
-    ["main", ".site-footer", ".dayline"].forEach((s) => { const el = $(s); if (el) el.inert = open; });
-    if (open) setTimeout(() => $("a", menu)?.focus(), 250);
-  };
-  if (toggle && menu) {
-    setMenu(false);
-    toggle.addEventListener("click", () => setMenu(!body.classList.contains("menu-open")));
-    menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  // Mobile menu
+  const menuBtn = $(".hd__menu");
+  const menu = $("#menu");
+  if (menuBtn && menu) {
+    const setMenu = (open) => {
+      menuOpen = open;
+      menu.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      $(".hd__menu span", hd).textContent = open ? "Close" : "Menu";
+      body.classList.toggle("menu-open", open);
+      body.style.overflow = open ? "hidden" : "";
+      ["main", ".end"].forEach((s) => { const el = $(s); if (el) el.inert = open; });
+      if (open) { hd.classList.remove("is-hidden"); $("a", menu).focus(); } else menuBtn.focus();
+    };
+    menuBtn.addEventListener("click", () => setMenu(!menuOpen));
     document.addEventListener("keydown", (e) => {
-      if (!body.classList.contains("menu-open")) return;
-      if (e.key === "Escape") { setMenu(false); toggle.focus(); }
+      if (!menuOpen) return;
+      if (e.key === "Escape") setMenu(false);
       if (e.key === "Tab") {
-        const f = [...$$("a, button", header).filter((el) => el.offsetParent), ...$$("a", menu)];
-        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        const f = [menuBtn, ...$$("a", menu)];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
       }
     });
-    window.matchMedia("(min-width: 901px)").addEventListener("change", (m) => m.matches && setMenu(false));
+    window.matchMedia("(min-width: 821px)").addEventListener("change", (e) => { if (e.matches && menuOpen) setMenu(false); });
   }
 
   /* ---------------------------------------------------------------------------
-     Reveals
+     Reveals — frames wipe in, type rises with its scene, bursts cut in fast
      --------------------------------------------------------------------------- */
+  // A fully clipped element never reports as intersecting, so wiped frames are
+  // watched through their parent (the "proxy") and revealed together with it.
+  const proxied = new Map();
   const io = "IntersectionObserver" in window && !reduceMotion
     ? new IntersectionObserver((entries) => entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        (e.target._revealTarget || e.target).classList.add("is-in");
+        (proxied.get(e.target) || [e.target]).forEach((t) => t.classList.add("is-in"));
+        proxied.delete(e.target);
         io.unobserve(e.target);
-      }), { rootMargin: "0px 0px -8% 0px", threshold: 0.01 })
+      }), { rootMargin: "0px 0px -10% 0px", threshold: 0.01 })
     : null;
-  const observeReveals = (scope = document) => $$("[data-reveal]:not(.is-in)", scope).forEach((el) => {
+  const observe = (scope = document) => $$("[data-wipe]:not(.is-in), [data-rise]:not(.is-in), .b-burst:not(.is-in)", scope).forEach((el) => {
     if (!io) return el.classList.add("is-in");
-    if (el.dataset.reveal === "develop") { // clip-path hides it from IO, so watch the wrapper
-      const proxy = el.parentElement; proxy._revealTarget = el; io.observe(proxy);
-    } else io.observe(el);
+    const target = el.hasAttribute("data-wipe") ? el.parentElement : el;
+    if (target !== el) { if (!proxied.has(target)) proxied.set(target, []); proxied.get(target).push(el); }
+    io.observe(target);
   });
 
   /* ---------------------------------------------------------------------------
-     The day: page tone + chapter index + a clock that passes as you scroll
+     Films — one frame used everywhere. Never autoplays: a real player is only
+     created when someone presses play. Without a video, a designed state.
      --------------------------------------------------------------------------- */
-  const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
-  const fmt = (min) => `${pad(Math.floor(min / 60) % 24)}:${pad(Math.floor(min % 60))}`;
-  let chapters = [];
-  const pageTone = document.body.dataset.tone;
-  let dayline = null;
-
-  const buildDayline = () => {
-    chapters = $$("[data-chapter]");
-    if (chapters.length < 2) return;
-    dayline = document.createElement("nav");
-    dayline.className = "dayline";
-    dayline.setAttribute("aria-label", "Chapters of the day");
-    const items = chapters.filter((c) => c.dataset.index !== "false").map((c) =>
-      `<li><a href="#${c.id}" data-for="${c.id}"><span class="slate slate--fg">${esc(c.dataset.time)}</span><span class="dayline__label">${esc(c.dataset.label)}</span></a></li>`).join("");
-    dayline.innerHTML = `
-      <span class="dayline__clock" aria-hidden="true">${esc(chapters[0].dataset.time)}</span>
-      <button class="dayline__toggle" type="button" aria-expanded="false" aria-controls="dayline-panel"><i aria-hidden="true"></i><span class="dayline__now">${esc(chapters[0].dataset.time)} · ${esc(chapters[0].dataset.label)}</span><span class="visually-hidden">— show chapters</span></button>
-      <div class="dayline__panel" id="dayline-panel"><ol><span class="dayline__fill" aria-hidden="true"></span>${items}</ol></div>`;
-    body.appendChild(dayline);
-    body.classList.add("has-dayline");
-    const tgl = $(".dayline__toggle", dayline);
-    const close = () => { dayline.classList.remove("is-open"); tgl.setAttribute("aria-expanded", "false"); };
-    tgl.addEventListener("click", () => {
-      const open = !dayline.classList.contains("is-open");
-      dayline.classList.toggle("is-open", open);
-      tgl.setAttribute("aria-expanded", String(open));
-    });
-    dayline.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
-    document.addEventListener("click", (e) => { if (!dayline.contains(e.target)) close(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dayline.classList.contains("is-open")) { close(); tgl.focus(); } });
-  };
-
-  const updateDay = () => {
-    if (!chapters.length) return;
-    const vh = window.innerHeight;
-    const line = vh * 0.55;
-    let idx = -1;
-    chapters.forEach((c, i) => { if (c.getBoundingClientRect().top <= line) idx = i; });
-    const beforeAll = idx < 0;
-    if (beforeAll) idx = 0;
-    const cur = chapters[idx];
-    const tone = beforeAll ? pageTone : cur.dataset.tone;
-    if (tone && body.dataset.tone !== tone) body.dataset.tone = tone;
-    if (!dayline) return;
-
-    // Clock: interpolate between this chapter's time and the next one's
-    const r = cur.getBoundingClientRect();
-    const prog = Math.min(1, Math.max(0, (line - r.top) / Math.max(1, r.height)));
-    const next = chapters[idx + 1];
-    let t0 = toMin(cur.dataset.time), t1 = next ? toMin(next.dataset.time) : t0 + 30;
-    if (t1 < t0) t1 += 24 * 60;
-    const now = fmt(t0 + (t1 - t0) * prog);
-    $(".dayline__clock", dayline).textContent = now;
-    $(".dayline__now", dayline).textContent = `${now} · ${cur.dataset.label}`;
-
-    const links = $$("a[data-for]", dayline);
-    const activeId = [...chapters.slice(0, idx + 1)].reverse().find((c) => c.dataset.index !== "false")?.id;
-    let activeLink = null;
-    links.forEach((a, i) => {
-      const on = a.dataset.for === activeId;
-      a.classList.toggle("is-active", on);
-      if (on) { a.setAttribute("aria-current", "step"); activeLink = i; } else a.removeAttribute("aria-current");
-    });
-    links.forEach((a, i) => a.classList.toggle("is-past", activeLink !== null && i < activeLink));
-    const fill = $(".dayline__fill", dayline);
-    if (fill && links.length > 1 && activeLink !== null) {
-      const first = links[0].getBoundingClientRect(), last = links[links.length - 1].getBoundingClientRect();
-      const span = last.top - first.top;
-      const nextLink = links[activeLink + 1];
-      const step = nextLink ? (nextLink.getBoundingClientRect().top - links[activeLink].getBoundingClientRect().top) * prog : 0;
-      fill.style.height = `${Math.max(0, links[activeLink].getBoundingClientRect().top - first.top + step)}px`;
-      fill.style.maxHeight = `${span}px`;
-    }
-    // Hide while the opening spread / cover fills the screen
-    const hideUntil = $("[data-dayline-after]");
-    const foot = $(".site-footer");
-    const overFooter = foot ? foot.getBoundingClientRect().top < vh * 0.7 : false;
-    dayline.classList.toggle("is-hidden", overFooter || (hideUntil ? hideUntil.getBoundingClientRect().bottom > vh * 0.6 : false));
-  };
-
-  /* ---------------------------------------------------------------------------
-     Scroll loop (header, day, parallax)
-     --------------------------------------------------------------------------- */
-  const parallaxOn = !reduceMotion && window.matchMedia("(min-width: 761px)").matches;
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      updateHeader();
-      updateDay();
-      if (parallaxOn) {
-        const vh = window.innerHeight;
-        $$("[data-parallax]").forEach((el) => {
-          const r = el.parentElement.getBoundingClientRect();
-          if (r.bottom < -100 || r.top > vh + 100) return;
-          el.style.transform = `translate3d(0, ${((r.top + r.height / 2 - vh / 2) * -(parseFloat(el.dataset.parallax) || 0.05)).toFixed(1)}px, 0)`;
-        });
-      }
-    });
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
-
-  /* ---------------------------------------------------------------------------
-     Film player
-     --------------------------------------------------------------------------- */
-  let dialog;
-  const openFilm = (slug, trigger) => {
-    const film = filmBySlug(slug);
-    if (!film) return;
-    if (!dialog) {
-      dialog = document.createElement("dialog");
-      dialog.className = "film-dialog";
-      dialog.setAttribute("aria-label", "Film player");
-      dialog.innerHTML = `<button class="film-dialog__close" type="button"><span aria-hidden="true">×</span> Close</button><div class="film-dialog__stage"></div><div class="film-dialog__bar"></div>`;
-      body.appendChild(dialog);
-      $(".film-dialog__close", dialog).addEventListener("click", () => dialog.close());
-      dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-      dialog.addEventListener("close", () => { $(".film-dialog__stage", dialog).innerHTML = ""; dialog._trigger?.focus(); });
-    }
-    dialog._trigger = trigger;
-    const stage = $(".film-dialog__stage", dialog);
-    if (film.youtube) stage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(film.youtube)}?rel=0" title="${esc(film.title)}" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
-    else if (film.vimeo) stage.innerHTML = `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(film.vimeo)}?dnt=1" title="${esc(film.title)}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-    else if (film.file) stage.innerHTML = `<video controls playsinline preload="metadata" poster="${esc(sized(film.poster, 1600, 16 / 9))}"><source src="${esc(film.file)}"></video>`;
-    else stage.innerHTML = `<div class="film-placeholder">
-        <span class="slate" style="color:#b7ab9b">Reel ${esc(film.reel || "")} · film placeholder</span>
-        <h3>${esc(film.title)}</h3>
-        <p>${IM.previewMode ? `The film will play here. Add a YouTube or Vimeo ID, or a video file, to <code>films → "${esc(film.slug)}"</code> in <code>assets/js/content.js</code>.` : `This film isn't online yet. Ask us for a private link when you enquire.`}</p>
-      </div>`;
-    $(".film-dialog__bar", dialog).innerHTML = `<span class="slate">Reel ${esc(film.reel || "")} — ${esc(film.title)}</span><span class="slate">${esc(film.kind)} · ${esc(film.location || "")}</span>`;
-    dialog.showModal();
-    $(".film-dialog__close", dialog).focus();
+  const hasVideo = (f) => !!(f && (f.youtube || f.vimeo || f.file));
+  const filmFrame = (f, { sizes = "(min-width: 900px) 75vw, 100vw" } = {}) => `
+    <div class="film__frame${hasVideo(f) ? "" : " is-placeholder"}" data-film="${esc(f.slug)}">
+      ${img(f.poster, { sizes })}
+      <div class="film__over">
+        <div class="film__top"><span>${esc(f.kind || "Film")}${f.place ? ` · ${esc(f.place)}` : ""}</span><span>${esc(f.runtime || "")}</span></div>
+        <div class="film__bottom">
+          <p class="film__title">${esc(f.title)}</p>
+          ${hasVideo(f)
+            ? `<button class="film__play" type="button" data-play aria-label="Play the film “${esc(f.title)}” (with sound)">${PLAY}<span>Play film</span></button>`
+            : `<div class="film__state"><span class="tag">${preview && f.sample ? "Sample · " : ""}Film not online yet</span></div>`}
+        </div>
+      </div>
+    </div>`;
+  const filmBlock = (f) => {
+    if (!f) return "";
+    const order = (f.order || []).filter(Boolean);
+    const side = order.length || !hasVideo(f) ? `
+      <div class="film__side">
+        ${order.length ? `<p class="label">Running order${preview && f.sample ? " · sample" : ""}</p>
+        <ol class="film__order">${order.map((o, i) => `<li><span>${pad(i + 1)}</span>${esc(o)}</li>`).join("")}</ol>` : ""}
+        <p class="film__sound">${hasVideo(f) ? "Sound plays only after you press play." : "This film isn't on the site yet. Ask us about films when you enquire."}</p>
+        ${hasVideo(f) ? "" : `<a class="link" href="contact.html">Ask about films ${ARROW}</a>`}
+      </div>` : "";
+    return `<div class="film${side ? "" : " film--solo"}">${filmFrame(f)}${side}</div>`;
   };
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-film]");
-    if (t) { e.preventDefault(); openFilm(t.dataset.film, t); }
+    const btn = e.target.closest("[data-play]");
+    if (!btn) return;
+    const frame = btn.closest("[data-film]");
+    const f = filmBySlug(frame.dataset.film);
+    if (!hasVideo(f)) return;
+    let player;
+    if (f.youtube) player = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.youtube)}?autoplay=1&rel=0&modestbranding=1" title="${esc(f.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    else if (f.vimeo) player = `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(f.vimeo)}?autoplay=1&dnt=1" title="${esc(f.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    else player = `<video controls autoplay playsinline preload="metadata" poster="${esc(sized(f.poster, 1600))}"><source src="${esc(f.file)}"></video>`;
+    frame.insertAdjacentHTML("beforeend", player);
+    $(".film__over", frame).hidden = true;
+    frame.lastElementChild.focus?.();
   });
 
-  const poster = (film, { ar, sizes = "100vw", titleTag = "span", big = true } = {}) => `
-    <button class="poster poster--strip" type="button" data-film="${esc(film.slug)}" aria-label="Play film: ${esc(film.title)}"${ar ? ` style="aspect-ratio:${ar}"` : ""}>
-      ${img(film.poster, { ar: ar || 16 / 9, sizes, alt: "" })}
-      <span class="poster__slate"><span class="slate">Reel ${esc(film.reel || "")}</span><span class="slate">${esc(film.kind)} · ${esc(film.location || "")}</span></span>
-      <span class="poster__play">${playIcon}</span>
-      ${big ? `<span class="poster__title"><${titleTag} class="t">${esc(film.title)}</${titleTag}><span class="slate" style="color:rgba(251,246,236,.85)">Press play · sound on</span></span>` : ""}
-    </button>`;
+  /* =============================================================================
+     THE MEMORY CUT
+     ============================================================================= */
+  function renderCut() {
+    const host = $("[data-cut]");
+    const moments = home.cut || [];
+    if (!host || !moments.length) return;
+    const section = host.closest(".cut");
+    const n = moments.length;
+    const mins = moments.map((m) => toMin(m.time));
+    const start = Math.floor(mins[0] / 60) * 60 - 30;
+    const end = Math.ceil(mins[n - 1] / 60) * 60 + 30;
+    const pct = (m) => ((m - start) / (end - start)) * 100;
 
-  /* ---------------------------------------------------------------------------
-     Contact sheet — pick a frame, see it under the loupe
-     --------------------------------------------------------------------------- */
-  const markPath = "M12 14 C 60 -2, 170 2, 205 20 C 226 34, 224 112, 196 128 C 150 146, 40 142, 14 122 C -4 104, -2 40, 22 16";
-  const sheetHTML = (block, chapterIdx, uid) => {
-    const frames = block.frames || [];
-    const first = frames[0];
-    return `<section class="sheet" aria-label="${esc(block.label || "Contact sheet")}" data-sheet="${uid}" data-reveal>
-      <div class="sheet__head"><span class="slate"><b>${esc(block.label || "Contact sheet")}</b></span><span class="slate">Roll ${pad(chapterIdx + 1)} · ${frames.length} frames · editor's selects</span></div>
-      <figure class="sheet__loupe">
-        <div class="frame">${img(first, { ar: 4 / 3, sizes: "(max-width: 760px) 100vw, 58vw" })}</div>
-        <figcaption class="sheet__caption" aria-live="polite"><p><span class="slate" style="color:#b7ab9b">${pad(chapterIdx + 1)}A</span>&nbsp; ${esc(first.caption || "")}</p><span class="hand">${esc(first.note || "")}</span></figcaption>
-      </figure>
-      <div class="sheet__strip" role="toolbar" aria-label="Frames — use arrow keys to move between frames">
-        ${frames.map((f, i) => `<button class="sheet__frame" type="button" data-i="${i}" aria-pressed="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-label="Frame ${pad(chapterIdx + 1)}${String.fromCharCode(65 + i)}: ${esc(f.caption || f.alt)}">
-          <span class="thumb">${img(f, { ar: 3 / 2, sizes: "180px", widths: [240, 400], alt: "" })}</span>
-          <span class="num">${pad(chapterIdx + 1)}${String.fromCharCode(65 + i)}</span>
-          <svg class="mark" viewBox="0 0 220 140" preserveAspectRatio="none" aria-hidden="true"><path d="${markPath}"/></svg>
-        </button>`).join("")}
-      </div>
-      <p class="sheet__hint">Choose a frame to look closer.</p>
-    </section>`;
-  };
-  const sheetFrames = {};
-  const initSheets = () => $$("[data-sheet]").forEach((sheet) => {
-    const frames = sheetFrames[sheet.dataset.sheet] || [];
-    const buttons = $$(".sheet__frame", sheet);
-    const loupeImg = () => $(".sheet__loupe img", sheet);
-    const cap = $(".sheet__caption", sheet);
-    const chapterNo = sheet.dataset.sheet.split("-")[1];
-    const select = (i, focus) => {
-      const f = frames[i];
-      if (!f) return;
-      buttons.forEach((b, k) => { b.setAttribute("aria-pressed", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-      if (focus) buttons[i].focus();
-      const old = loupeImg();
-      const swap = () => {
-        const wrap = document.createElement("div");
-        wrap.innerHTML = img(f, { ar: 4 / 3, sizes: "(max-width: 760px) 100vw, 58vw" });
-        const n = wrap.firstElementChild;
-        n.classList.add("is-swapping");
-        old.replaceWith(n);
-        const show = () => requestAnimationFrame(() => { n.classList.add("is-loaded"); n.classList.remove("is-swapping"); });
-        if (n.complete) show(); else { n.addEventListener("load", show, { once: true }); n.addEventListener("error", show, { once: true }); }
-      };
-      if (reduceMotion) swap(); else { old.classList.add("is-swapping"); setTimeout(swap, 220); }
-      cap.innerHTML = `<p><span class="slate" style="color:#b7ab9b">${chapterNo}${String.fromCharCode(65 + i)}</span>&nbsp; ${esc(f.caption || "")}</p><span class="hand">${esc(f.note || "")}</span>`;
-    };
-    buttons.forEach((b, i) => b.addEventListener("click", () => select(i)));
-    $(".sheet__strip", sheet).addEventListener("keydown", (e) => {
-      const cur = buttons.findIndex((b) => b === document.activeElement);
-      if (cur < 0) return;
-      const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      if (e.key in map) { e.preventDefault(); select((cur + map[e.key] + buttons.length) % buttons.length, true); }
-      if (e.key === "Home") { e.preventDefault(); select(0, true); }
-      if (e.key === "End") { e.preventDefault(); select(buttons.length - 1, true); }
-    });
-  });
+    // Ruler: a tick every hour, a label every two
+    let ruler = "";
+    for (let h = Math.ceil(start / 60); h * 60 <= end; h++) {
+      ruler += `<span class="track__hour${h % 4 === 0 ? " is-4" : ""}" style="left:${pct(h * 60).toFixed(3)}%">${h % 2 === 0 ? `<span>${pad(h % 24)}:00</span>` : ""}</span>`;
+    }
+    const clips = moments.map((m, i) => {
+      const a = pct(mins[i]);
+      const b = i < n - 1 ? pct(mins[i + 1]) : 100;
+      return `<button class="clip" type="button" data-i="${i}" tabindex="${i === 0 ? 0 : -1}" aria-label="${esc(m.time)} — ${esc(m.title)}" style="left:${a.toFixed(3)}%;width:calc(${(b - a).toFixed(3)}% - 3px);background-image:url('${esc(sized(m.scene, 140, 1))}')"><span>${esc(m.time)}</span></button>`;
+    }).join("");
 
-  /* ---------------------------------------------------------------------------
-     Story compositions (Home + Stories)
-     --------------------------------------------------------------------------- */
-  const comp = (s, n) => {
-    const url = storyUrl(s);
-    const no = `<span class="slate comp__no">Story ${pad(n)} · ${esc(s.location)} · ${esc(s.season)}</span>`;
-    const title = `<h3 class="comp__title"><a href="${url}">${esc(s.title)}</a></h3>`;
-    const meta = `<div class="comp__meta"><span class="slate">${esc(s.celebrations)}</span><span class="slate">${esc(dayRange(s))}</span></div>`;
-    const intro = `<p class="comp__intro">${esc(s.intro)}</p>`;
-    const cta = `<a class="link" href="${url}">Open the story ${arrow}</a>`;
-    const note = s.note ? `<span class="hand comp__note" aria-hidden="true">${esc(s.note)}</span>` : "";
-    const text = `<div class="comp__text">${no}${title}${intro}${meta}${cta}</div>`;
-    const kind = s.composition || "spread";
-    const p = s.preview || [];
-    if (kind === "trio") return `<article class="comp comp--trio" data-reveal>${note}${text}
-        <a class="comp__img" href="${url}" tabindex="-1" aria-hidden="true"><div class="frame">${img(s.cover, { ar: 4 / 5, sizes: "(max-width: 860px) 100vw, 40vw", alt: "" })}</div></a>
-        ${p[0] ? `<div class="comp__t1"><div class="frame">${img(p[0], { ar: 1, sizes: "25vw", widths: [400, 800] })}</div></div>` : ""}
-        ${p[1] ? `<div class="comp__t2"><div class="frame">${img(p[1], { ar: 3 / 4, sizes: "25vw", widths: [400, 800] })}</div></div>` : ""}
-      </article>`;
-    if (kind === "tall") return `<article class="comp comp--tall" data-reveal><span class="comp__big" aria-hidden="true">${pad(n)}</span>${text}
-        <a class="comp__img" href="${url}" tabindex="-1" aria-hidden="true"><div class="frame">${img(s.cover, { ar: 2 / 3, sizes: "(max-width: 860px) 100vw, 33vw", alt: "" })}</div></a>${note}
-      </article>`;
-    if (kind === "bleed") return `<article class="comp comp--bleed" data-reveal>
-        <a class="comp__img" href="${url}" tabindex="-1" aria-hidden="true"><div class="frame">${img(s.cover, { ar: 21 / 9, sizes: "100vw", parallax: true, alt: "" })}</div></a>${text}
-      </article>`;
-    return `<article class="comp comp--spread" data-reveal>${note}
-        <a class="comp__img" href="${url}" tabindex="-1" aria-hidden="true"><div class="frame">${img(s.cover, { ar: 3 / 2, sizes: "(max-width: 860px) 100vw, 66vw", alt: "" })}</div></a>
-        <div class="comp__text">${p[0] ? `<div class="comp__small" style="margin-bottom:1.5rem;max-width:60%"><div class="frame">${img(p[0], { ar: 4 / 5, sizes: "20vw", widths: [400, 800] })}</div></div>` : ""}${no}${title}${intro}${meta}${cta}</div>
-      </article>`;
-  };
+    host.style.setProperty("--n", n);
+    host.innerHTML = `
+      <div class="cut__stage">
+        <div class="cut__moments" data-moments>
+          ${moments.map((m, i) => `
+          <article class="moment" id="cut-${esc(m.id)}" data-tempo="${esc(m.tempo || "quiet")}" aria-label="${esc(m.time)}, ${esc(m.title)}">
+            <figure class="moment__scene">
+              <span class="moment__frame" aria-hidden="true">Frame ${pad(i * 41 + 14, 3)} · ${esc(m.time)}</span>
+              ${img(m.scene, { sizes: "(min-width: 900px) 68vw, 86vw", widths: [600, 900, 1300, 1800, 2400] })}
+            </figure>
+            <div class="moment__text">
+              ${m.detail ? `<figure class="moment__detail">${img(m.detail, { ar: 4 / 5, sizes: "200px", widths: [240, 400] })}</figure>` : ""}
+              <p class="moment__time">${esc(m.time)}</p>
+              <h3 class="moment__title"><i aria-hidden="true"></i>${esc(m.title)}</h3>
+              <p class="moment__line">${esc(m.line)}</p>
+              ${m.note ? `<p class="note moment__note"><span class="visually-hidden">Edit note: </span>${esc(m.note)}</p>` : ""}
+            </div>
+          </article>`).join("")}
+        </div>
+        <div class="track" role="group" aria-label="Timeline of the day — choose a moment">
+          <div class="track__ruler" aria-hidden="true">${ruler}</div>
+          <div class="track__lane">${clips}</div>
+          <div class="track__head" aria-hidden="true"><b>${esc(moments[0].time)}</b></div>
+        </div>
+        <div class="cut__controls">
+          <button type="button" data-step="-1" aria-label="Earlier moment">← Earlier</button>
+          <span class="cut__count" aria-live="polite">01 / ${pad(n)}</span>
+          <button type="button" data-step="1" aria-label="Later moment">Later →</button>
+        </div>
+      </div>`;
+    settleImages(host);
 
-  /* ---------------------------------------------------------------------------
-     Page renderers
-     --------------------------------------------------------------------------- */
-  const renderers = {
-    home() {
-      const h = IM.home || {};
-      const main = $("#spread-image");
-      if (main && h.opening) main.innerHTML = img(h.opening, { ar: 4 / 5, eager: true, sizes: "(max-width: 900px) 100vw, 58vw", widths: [600, 900, 1200, 1600, 2000] });
-      const det = $("#spread-detail");
-      if (det && h.detail) det.innerHTML = img(h.detail, { ar: 4 / 5, sizes: "250px", widths: [300, 500] });
-      if (!root.classList.contains("intro")) requestAnimationFrame(() => requestAnimationFrame(startSpread));
+    const stage = $(".cut__stage", host);
+    const row = $("[data-moments]", host);
+    const els = $$(".moment", host);
+    const clipEls = $$(".clip", host);
+    const head = $(".track__head", host);
+    const headTime = $("b", head);
+    const count = $(".cut__count", host);
+    const [prevBtn, nextBtn] = $$(".cut__controls button", host);
+    const mq = window.matchMedia("(min-width: 900px) and (min-height: 560px)");
+    let mode = "";
+    let active = -1;
+    let prevTimer = 0;
+    let jump = null; // { i, y, until } while a timeline jump scrolls the page
 
-      const journal = $("#journal");
-      if (journal) journal.innerHTML = stories.filter((s) => s.featured).slice(0, 4).map((s) => comp(s, stories.indexOf(s) + 1)).join("");
-
-      const film = films.find((f) => f.featured) || films[0];
-      const fm = $("#film-moment");
-      if (fm && film) {
-        fm.innerHTML = poster(film, { ar: null, sizes: "100vw" });
-        $("#film-moment-desc").textContent = film.description;
-        const story = film.story && storyBySlug(film.story);
-        const fl = $("#film-moment-story");
-        if (story) fl.href = storyUrl(story); else fl.hidden = true;
-      }
-
-      (h.approach || []).forEach((im, i) => {
-        const slot = $(`#approach-${i}`);
-        if (slot) slot.innerHTML = img(im, { ar: 4 / 5, sizes: "(max-width: 760px) 100vw, 30vw" });
+    const setActive = (i) => {
+      if (i === active) return;
+      const old = active;
+      active = i;
+      els.forEach((el, k) => {
+        el.classList.toggle("is-active", k === i);
+        el.classList.toggle("is-prev", k === old && mode === "scroll");
       });
-      const c = $("#closing-image");
-      if (c && h.closing) c.innerHTML = img(h.closing, { ar: 3 / 4, sizes: "30vw" });
-    },
+      clearTimeout(prevTimer);
+      prevTimer = setTimeout(() => els.forEach((el) => el.classList.remove("is-prev")), 950);
+      clipEls.forEach((c, k) => {
+        c.classList.toggle("is-active", k === i);
+        c.classList.toggle("is-past", k < i);
+        c.tabIndex = k === i ? 0 : -1;
+        if (k === i) c.setAttribute("aria-current", "step"); else c.removeAttribute("aria-current");
+      });
+      count.textContent = `${pad(i + 1)} / ${pad(n)}`;
+      prevBtn.disabled = i === 0;
+      nextBtn.disabled = i === n - 1;
+    };
+    const setHead = (minute) => {
+      head.style.left = `${pct(minute).toFixed(3)}%`;
+      headTime.textContent = fmt(minute);
+    };
 
-    stories() {
-      const list = $("#contents");
-      list.innerHTML = stories.map((s, i) => `
-        <li><a href="${storyUrl(s)}" data-preview="${i}">
-          <span class="contents__thumb" aria-hidden="true">${img(s.cover, { ar: 1, sizes: "64px", widths: [160], alt: "" })}</span>
-          <span class="slate">No. ${pad(i + 1)}</span>
-          <span class="contents__title">${esc(s.title)}</span>
-          <span class="slate">${esc(s.location)} · ${esc(s.season)}</span>
-          <span class="slate">${(s.chapters || []).map((c) => esc(c.title)).join(" · ")}</span>
-          <span class="contents__arrow" aria-hidden="true">→</span>
-        </a></li>`).join("");
-      // Floating preview on pointer devices
-      const pv = $("#contents-preview");
-      if (pv && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        list.addEventListener("pointermove", (e) => { pv.style.left = `${e.clientX + 150}px`; pv.style.top = `${e.clientY}px`; });
-        list.addEventListener("pointerover", (e) => {
-          const a = e.target.closest("[data-preview]");
-          if (!a) return;
-          const s = stories[+a.dataset.preview];
-          pv.innerHTML = img(s.cover, { ar: 4 / 5, sizes: "240px", widths: [480], alt: "" });
-          settleImages(pv);
-          pv.classList.add("is-on");
-        });
-        list.addEventListener("pointerleave", () => pv.classList.remove("is-on"));
+    // Wide screens: the page scroll drives the edit
+    const stepPx = () => (host.offsetHeight - window.innerHeight) / n;
+    const updateScroll = () => {
+      const r = host.getBoundingClientRect();
+      const vh = window.innerHeight;
+      stage.style.setProperty("--enter", reduceMotion ? 1 : clamp(1 - r.top / (vh * 0.85), 0, 1).toFixed(3));
+      const s = stepPx();
+      const t = clamp(-r.top, 0, s * n - 1);
+      let i = clamp(Math.floor(t / s), 0, n - 1);
+      const f = clamp((t - i * s) / s, 0, 1);
+      if (jump) {
+        if (Math.abs(window.scrollY - jump.y) < 6 || performance.now() > jump.until) jump = null;
+        else i = active; // hold the current frame while the page travels
       }
-      $("#journal").innerHTML = stories.map((s, i) => comp(s, i + 1)).join("");
-    },
+      if (!jump) setActive(i);
+      const next = i < n - 1 ? mins[i + 1] : end - 10;
+      setHead(jump ? mins[active] : mins[i] + (next - mins[i]) * f);
+    };
+    // Narrow screens: a swipeable sequence
+    const updateSwipe = () => {
+      const w = els[1] ? els[1].offsetLeft - els[0].offsetLeft : row.clientWidth;
+      const x = clamp(row.scrollLeft / w, 0, n - 1);
+      const i = Math.round(x);
+      setActive(i);
+      const a = Math.floor(x), b = Math.min(n - 1, a + 1);
+      setHead(mins[a] + (mins[b] - mins[a]) * (x - a));
+    };
+    const update = () => (mode === "scroll" ? updateScroll() : updateSwipe());
 
-    story() {
-      const slug = new URLSearchParams(location.search).get("s");
-      const idx = Math.max(0, stories.findIndex((s) => s.slug === slug));
-      const s = stories[idx];
-      if (!s) return;
-      if (stories[idx].slug !== slug) history.replaceState(null, "", storyUrl(s));
-      document.title = `${s.title} — a wedding story · Inciting Minds`;
-      $('meta[name="description"]')?.setAttribute("content", `${s.intro} A wedding story by Inciting Minds, ${s.location}.`);
-      const film = s.film ? filmBySlug(s.film) : null;
-      const next = stories[(idx + 1) % stories.length];
+    const go = (i, focusClip = false) => {
+      i = clamp(i, 0, n - 1);
+      if (mode === "scroll") {
+        const y = window.scrollY + host.getBoundingClientRect().top + stepPx() * i + 4;
+        jump = { i, y, until: performance.now() + 1400 };
+        setActive(i);
+        setHead(mins[i]);
+        window.scrollTo({ top: y, behavior: scrollBehavior });
+      } else {
+        row.scrollTo({ left: els[i].offsetLeft - els[0].offsetLeft, behavior: scrollBehavior });
+        setActive(i);
+      }
+      if (focusClip) clipEls[i].focus({ preventScroll: true });
+    };
+    clipEls.forEach((c) => c.addEventListener("click", () => go(+c.dataset.i)));
+    $(".track", host).addEventListener("keydown", (e) => {
+      const map = { ArrowRight: active + 1, ArrowDown: active + 1, ArrowLeft: active - 1, ArrowUp: active - 1, Home: 0, End: n - 1 };
+      if (!(e.key in map) || !e.target.closest(".clip")) return;
+      e.preventDefault();
+      go(map[e.key], true);
+    });
+    $$("[data-step]", host).forEach((b) => b.addEventListener("click", () => go(active + Number(b.dataset.step))));
+    row.addEventListener("scroll", () => { if (mode === "swipe") requestAnimationFrame(updateSwipe); }, { passive: true });
 
-      const blockHTML = (b, ci, bi) => {
-        const capHTML = (im, n) => `<figcaption class="cap"><span class="slate">${pad(ci + 1)}.${pad(n)}</span><span>${esc(im.caption || "")}</span>${im.note ? `<span class="hand">${esc(im.note)}</span>` : ""}</figcaption>`;
-        if (b.type === "image") {
-          const ar = { bleed: 16 / 9, wide: 3 / 2, left: 4 / 5, right: 4 / 5, detail: 1 }[b.layout] || 3 / 2;
-          const sizes = /bleed|wide/.test(b.layout) ? "100vw" : "(max-width: 700px) 100vw, 50vw";
-          return `<figure class="b-${b.layout || "wide"}"><div class="frame" data-reveal="develop">${img(b.image, { ar, sizes, parallax: b.layout === "bleed" })}</div>${capHTML(b.image, bi + 1)}</figure>`;
+    // Links into the cut from elsewhere (#cut-glimpse) land on that moment
+    const fromHash = () => { const k = els.findIndex((el) => `#${el.id}` === location.hash); if (k >= 0) go(k); };
+
+    const setMode = () => {
+      const keep = Math.max(0, active);
+      mode = mq.matches ? "scroll" : "swipe";
+      section.classList.toggle("cut--scroll", mode === "scroll");
+      section.classList.toggle("cut--swipe", mode === "swipe");
+      active = -1;
+      if (mode === "swipe") { row.scrollLeft = els[keep].offsetLeft - els[0].offsetLeft; }
+      update();
+    };
+    mq.addEventListener("change", setMode);
+    setMode();
+    window.addEventListener("hashchange", fromHash);
+    if (location.hash.startsWith("#cut-")) setTimeout(fromHash, 60);
+    return () => { if (mode === "scroll") updateScroll(); };
+  }
+
+  /* =============================================================================
+     HOME
+     ============================================================================= */
+  function renderHome() {
+    // 1 · Opening frame
+    const op = home.opening || {};
+    const still = $("[data-open-still]");
+    if (still && op.image) {
+      still.innerHTML = img(op.image, { eager: true, sizes: "100vw", widths: [800, 1200, 1800, 2400, 3000] });
+      const label = $("[data-open-label]");
+      if (label) label.innerHTML = `<span>Frame 001</span><b>${esc(op.label || "")}</b>`;
+      const open = $(".open");
+      requestAnimationFrame(() => requestAnimationFrame(() => open.classList.add("is-in")));
+    }
+
+    // 3 · The story table — five fragments, five compositions
+    const table = $("[data-table]");
+    if (table) {
+      const picks = (home.table || []).map(storyBySlug).filter(Boolean);
+      const meta = (s) => `<div class="frag__meta">${sampleTag(s)}<span class="label">${esc(s.place)} · ${esc(s.season)} · ${(s.scenes || []).length} scenes</span></div>`;
+      const layouts = [
+        (s) => `<a class="frag frag--feature" href="${storyUrl(s)}">
+            <div class="marks"><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.table || s.cover, { ar: 4 / 3.1, sizes: "(min-width: 980px) 62vw, 100vw" })}</div><h3 class="frag__title">${esc(s.title)}</h3></div>
+            <div class="frag__body">${meta(s)}<p class="frag__intro">${esc(s.intro)}</p><span class="frag__go">Open the story ${ARROW}</span></div>
+          </a>`,
+        (s) => `<a class="frag frag--portrait" href="${storyUrl(s)}">
+            <div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 3 / 4.2, sizes: "(min-width: 980px) 22vw, 60vw", widths: [400, 700, 1000] })}</div>
+            ${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3>
+          </a>`,
+        (s) => { const d = storyImages(s)[0] || s.cover; return `<a class="frag frag--pair" href="${storyUrl(s)}">
+            <div class="frag__imgs"><div class="frag__img" data-wipe>${img(d, { ar: 3 / 4, sizes: "12vw", widths: [300, 500] })}</div><div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 4 / 5, sizes: "(min-width: 980px) 20vw, 50vw", widths: [400, 700, 1000] })}</div></div>
+            ${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3>
+          </a>`; },
+        (s) => `<a class="frag frag--strip" href="${storyUrl(s)}">
+            <div class="frag__img" data-wipe style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 2.39, sizes: "(min-width: 980px) 60vw, 100vw" })}</div>
+            <div>${meta(s)}<h3 class="frag__title">${esc(s.title)}</h3><p class="frag__intro">${esc(s.intro)}</p><span class="frag__go">Open the story ${ARROW}</span></div>
+          </a>`,
+        (s) => `<a class="frag frag--line" href="${storyUrl(s)}">
+            <div class="frag__img" style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { ar: 1, sizes: "110px", widths: [220, 330] })}</div>
+            <div><p class="frag__intro">“${esc(s.intro)}”</p><h3 class="frag__title">${esc(s.title)} ${ARROW}</h3>${meta(s)}</div>
+          </a>`,
+      ];
+      table.innerHTML = picks.map((s, i) => layouts[i % layouts.length](s)).join("");
+    }
+
+    // 4 · The moving image
+    const reel = $("[data-reel]");
+    if (reel) reel.innerHTML = filmBlock(filmBySlug(home.film) || films[0]);
+
+    // 5 · Notes from the edit
+    const edl = $("[data-edl]");
+    if (edl) edl.innerHTML = (home.details || []).map((d, i) => `
+      <li class="edl__row" data-rise>
+        <span class="edl__no">Edit ${pad(i + 1)}</span>
+        <span class="edl__time">${esc(d.time || "")}</span>
+        <p class="edl__text">${esc(d.text)}</p>
+        <div class="edl__img">${img(d.image, { ar: 3 / 2, sizes: "200px", widths: [300, 500] })}</div>
+      </li>`).join("");
+
+    // 6 · The invitation — the day's clips, and an empty one for yours
+    const track = $("[data-invite-track]");
+    if (track) track.innerHTML = (home.cut || []).map((m) => `<span style="background-image:url('${esc(sized(m.scene, 200, 1))}')"></span>`).join("") + `<span class="is-yours">Your day</span>`;
+    const iDate = $("#i-date");
+    if (iDate) {
+      iDate.min = new Date().toISOString().slice(0, 10);
+      const tbc = $('.invite__form input[name="tbc"]');
+      tbc.addEventListener("change", () => { iDate.disabled = tbc.checked; if (tbc.checked) iDate.value = ""; });
+    }
+  }
+
+  /* =============================================================================
+     STORIES — the bin: each story as a strip of its frames
+     ============================================================================= */
+  function renderStories() {
+    const list = $("[data-bin]");
+    if (!list) return;
+    const cols = ["1.6fr 1fr 0.8fr", "0.8fr 1.7fr 1fr", "1fr 0.8fr 1.6fr", "1.3fr 1.3fr 0.7fr", "0.7fr 1.2fr 1.5fr", "1.8fr 0.8fr 1fr"];
+    list.innerHTML = stories.map((s, i) => {
+      const frames = [s.cover, ...storyImages(s).filter((x) => x.src !== s.cover.src)].slice(0, 3);
+      return `<li class="bin__item" data-rise>
+        <a href="${storyUrl(s)}">
+          <span class="bin__no">S${pad(i + 1)}</span>
+          <div>
+            <h2 class="bin__title">${esc(s.title)}</h2>
+            <div class="bin__meta">${sampleTag(s)}<span class="label">${esc(s.place)} · ${esc(s.season)} · ${esc(s.days || "")}</span></div>
+            <p class="bin__intro">${esc(s.intro)}</p>
+          </div>
+          <div class="bin__strip" style="--cols:${cols[i % cols.length]}">${frames.map((f, k) => `<span${k === 0 ? ` style="view-transition-name:${vtName(s.slug)}"` : ""}>${img(f, { sizes: "(min-width: 860px) 25vw, 50vw", widths: [400, 700, 1000] })}</span>`).join("")}</div>
+        </a>
+      </li>`;
+    }).join("");
+  }
+
+  /* =============================================================================
+     STORY — a short film: title card, scenes, film, next story
+     ============================================================================= */
+  function renderStory() {
+    const main = $("[data-story]");
+    if (!main) return;
+    const slug = new URLSearchParams(location.search).get("s");
+    const s = slug ? storyBySlug(slug) : stories[0];
+    if (!s) { $("[data-story-missing]").hidden = false; return; }
+    const idx = stories.indexOf(s);
+    const next = stories[(idx + 1) % stories.length];
+    const film = filmBySlug(s.film);
+    const scenes = s.scenes || [];
+    const filmInScenes = scenes.some((sc) => (sc.blocks || []).some((b) => b.type === "film"));
+    document.title = `${s.title} — a wedding story · Inciting Minds`;
+
+    let flip = 0;
+    const fig = (image, ar, sizes, cls = "") => image ? `<figure${cls ? ` class="${cls}"` : ""}><div class="frame" data-wipe>${img(image, { ar, sizes })}</div>${image.caption ? `<figcaption class="cap"><span>${esc(image.caption)}</span></figcaption>` : ""}</figure>` : "";
+    const block = (b, sc) => {
+      switch (b.type) {
+        case "still": return `<div class="b-still wrap${flip++ % 2 ? " b-still--alt" : ""}">${fig(b.image, 4 / 5, "(min-width: 760px) 30vw, 80vw")}</div>`;
+        case "wide": return `<div class="b-wide wrap">${fig(b.image, 16 / 9, "(min-width: 1520px) 1400px, 92vw")}</div>`;
+        case "bleed": return `<div class="b-bleed">${fig(b.image, undefined, "100vw")}</div>`;
+        case "pair": return `<div class="b-pair wrap${flip++ % 2 ? " b-pair--flip" : ""}">${fig(b.images[0], 3 / 4, "(min-width: 760px) 30vw, 60vw")}${fig(b.images[1], 4 / 3, "(min-width: 760px) 55vw, 80vw")}</div>`;
+        case "burst": {
+          const ims = (b.images || []).slice(0, 4);
+          return `<div class="wrap"><div class="b-burst${ims.length === 3 ? " b-burst--3" : ""}" aria-label="A fast cut of ${ims.length} frames" role="group">${ims.map((im, k) => `<figure class="frame">${img(im, { sizes: k === 0 ? "(min-width: 760px) 55vw, 92vw" : "(min-width: 760px) 35vw, 50vw" })}<figcaption aria-hidden="true">${esc(sc.time)} +${pad(k * 3 + 1)}s</figcaption></figure>`).join("")}</div></div>`;
         }
-        if (b.type === "pair") return `<div class="b-pair">${b.images.map((im, k) => `<figure><div class="frame" data-reveal="develop" style="--d:${k * 0.12}s">${img(im, { ar: k ? 3 / 4 : 4 / 5, sizes: "(max-width: 700px) 100vw, 55vw" })}</div>${capHTML(im, bi + 1 + k)}</figure>`).join("")}</div>`;
-        if (b.type === "sheet") { const uid = `sheet-${pad(ci + 1)}-${bi}`; sheetFrames[uid] = b.frames; return sheetHTML(b, ci, uid); }
-        if (b.type === "text") return `<p class="b-text" data-reveal>${esc(b.text)}</p>`;
-        if (b.type === "film" && film) return `<div class="b-film" id="film" data-reveal><div class="frame" style="background:none">${poster(film, { ar: null })}</div><div class="cap"><span class="slate">The film</span><span>${esc(film.description)}</span></div></div>`;
-        return "";
-      };
-
-      const chaptersHTML = (s.chapters || []).map((c, ci) => `
-        <section class="chapter wrap" id="${esc(c.id)}" data-chapter data-time="${esc(c.time)}" data-label="${esc(c.title)}" data-tone="${esc(c.tone || "day")}" aria-labelledby="ch-${esc(c.id)}">
-          <header class="chapter-head" data-reveal>
-            <span class="chapter-head__time" aria-hidden="true">${esc(c.time)}</span>
-            <div class="chapter-head__title"><span class="slate">Chapter ${pad(ci + 1)} of ${pad(s.chapters.length)} · ${esc(c.time)}</span><h2 class="h2" id="ch-${esc(c.id)}">${esc(c.title)}</h2></div>
-            <div class="chapter-head__aside"><p>${esc(c.text || "")}</p>${c.note ? `<span class="hand">${esc(c.note)}</span>` : ""}</div>
-          </header>
-          <div class="blocks">${(c.blocks || []).map((b, bi) => blockHTML(b, ci, bi)).join("")}</div>
-        </section>`).join("");
-
-      const hasFilmBlock = (s.chapters || []).some((c) => (c.blocks || []).some((b) => b.type === "film"));
-      const firstTone = s.chapters?.[0]?.tone || "dawn";
-      $("#story-root").innerHTML = `
-        <section class="cover" data-dayline-after aria-labelledby="story-title">
-          <div class="cover__media">${img(s.cover, { ar: 16 / 9, eager: true, widths: [800, 1200, 1600, 2200, 2800] })}</div>
-          <a class="link cover__back" href="stories.html"><span aria-hidden="true">←</span> All stories</a>
-          ${IM.previewMode ? `<span class="slate cover__tag">Sample story · placeholder images</span>` : ""}
-          <div class="cover__card">
-            <span class="slate">Story No. ${pad(idx + 1)} · ${esc(s.location)}, ${esc(s.region)} · ${esc(s.season)}</span>
-            <h1 id="story-title">${esc(s.title)}</h1>
-            <p class="muted" style="margin:0">${esc(s.couple)} · ${esc(s.venue || s.location)}</p>
-          </div>
-        </section>
-        <section class="wrap story-intro" data-chapter data-index="false" id="intro" data-time="${esc(s.chapters?.[0]?.time || "07:00")}" data-label="Prologue" data-tone="${esc(firstTone)}">
-          <div class="story-intro__lede" data-reveal><p class="lede">${esc(s.intro)}</p></div>
-          <dl data-reveal style="--d:.1s">
-            <div><dt class="slate">Couple</dt><dd>${esc(s.couple)}</dd></div>
-            <div><dt class="slate">Place</dt><dd>${esc(s.venue || s.location)}</dd></div>
-            <div><dt class="slate">Celebrations</dt><dd>${esc(s.celebrations)}</dd></div>
-            <div><dt class="slate">Coverage</dt><dd>${esc(s.coverage)}</dd></div>
-          </dl>
-          <nav class="toc" aria-label="Chapters in this story">
-            ${(s.chapters || []).map((c) => `<a href="#${esc(c.id)}"><span class="slate">${esc(c.time)}</span>${esc(c.title)}</a>`).join("")}
-            ${film && hasFilmBlock ? `<a href="#film"><span class="slate">Reel ${esc(film.reel)}</span>The film</a>` : ""}
-          </nav>
-        </section>
-        ${chaptersHTML}
-        ${film && !hasFilmBlock ? `<section class="chapter wrap" id="film-chapter"><div class="b-film" id="film">${poster(film, { ar: null })}</div></section>` : ""}
-        <a class="next wrap" href="${storyUrl(next)}">
-          <div class="next__inner">
-            <div><span class="slate">Next story · No. ${pad(stories.indexOf(next) + 1)} · ${esc(next.location)}</span><h2>${esc(next.title)} ${arrow}</h2></div>
-            <div class="frame">${img(next.cover, { ar: 4 / 5, sizes: "300px", widths: [320, 640], alt: "" })}</div>
-          </div>
-        </a>`;
-      body.dataset.tone = firstTone;
-      requestAnimationFrame(() => requestAnimationFrame(() => $(".cover")?.classList.add("is-ready")));
-    },
-
-    films() {
-      const featured = films.find((f) => f.featured) || films[0];
-      const fs = $("#films-featured");
-      if (fs && featured) {
-        fs.innerHTML = poster(featured, { ar: null });
-        $("#films-featured-desc").textContent = featured.description;
+        case "sheet": return sheetHTML(b);
+        case "line": return `<p class="b-line wrap" data-rise>${esc(b.text)}</p>`;
+        case "film": return film ? `<div class="wrap">${filmBlock(film)}</div>` : "";
+        default: return "";
       }
-      const reels = $("#reels");
-      if (reels) reels.innerHTML = films.filter((f) => f !== featured).map((f, i) => {
-        const story = f.story && storyBySlug(f.story);
-        return `<article class="reel" data-reveal style="--d:${(i % 2) * 0.08}s">
-          ${poster(f, { ar: null, big: false, sizes: "(max-width: 760px) 100vw, 50vw" })}
-          <div class="reel__meta"><span class="slate">Reel ${esc(f.reel)} · ${esc(f.kind)}</span><span class="slate">${esc(f.location || "")}</span></div>
-          <h3>${esc(f.title)}</h3><p>${esc(f.description)}</p>
-          ${story ? `<a class="link" href="${storyUrl(story)}">See the story ${arrow}</a>` : ""}
-        </article>`;
-      }).join("");
-    },
+    };
+    const sceneHTML = (sc, i) => {
+      const loud = sc.tempo === "loud";
+      return `<section class="scene scene--${loud ? "loud" : "quiet"}" id="scene-${esc(sc.id)}"${loud ? ' data-hd="dark"' : ""} aria-labelledby="scene-${esc(sc.id)}-t">
+        <div class="scene__head wrap">
+          <p class="label">Scene ${pad(i + 1)} <span aria-hidden="true">·</span> ${esc(sc.time)} <span aria-hidden="true">·</span> <span class="scene__tempo">${loud ? "Fast cut" : "Slow"}</span></p>
+          <p class="scene__time" aria-hidden="true">${esc(sc.time)}</p>
+          <h2 id="scene-${esc(sc.id)}-t" data-rise>${esc(sc.title)}</h2>
+          ${sc.text ? `<p class="scene__text" data-rise style="--d:0.1s">${esc(sc.text)}</p>` : ""}
+        </div>
+        <div class="blocks">${(sc.blocks || []).map((b) => block(b, sc)).join("")}</div>
+      </section>`;
+    };
+    const filmScene = filmInScenes ? "" : `
+      <section class="scene scene--quiet" id="scene-film" aria-labelledby="scene-film-t">
+        <div class="scene__head wrap">
+          <p class="label">Scene ${pad(scenes.length + 1)} <span aria-hidden="true">·</span> The film</p>
+          <p class="scene__time" aria-hidden="true">▶</p>
+          <h2 id="scene-film-t" data-rise>The film</h2>
+          <p class="scene__text" data-rise style="--d:0.1s">${film ? "The same day, cut to its own sound." : "The film from this day."}</p>
+        </div>
+        <div class="wrap">${film ? filmBlock(film) : filmBlock({ slug: `${s.slug}-film`, title: s.title, kind: "Film", place: s.place, sample: s.sample, poster: s.cover, order: [] })}</div>
+      </section>`;
 
-    about() {
-      const p = $("#about-portrait");
-      if (p && IM.about?.portrait) { p.className = "frame"; p.innerHTML = img(IM.about.portrait, { ar: 4 / 5, sizes: "40vw" }); }
-      const f = $("#about-frame");
-      if (f && IM.about?.frame) f.innerHTML = img(IM.about.frame, { ar: 3 / 4, sizes: "20vw" });
-    },
+    const metaRow = [
+      s.couple ? ["Couple", `${esc(s.couple)}${preview && s.sample ? " <small>(sample names)</small>" : ""}`] : null,
+      ["Place", esc(s.place)], ["Season", esc(s.season)], s.days ? ["Length", esc(s.days)] : null, s.coverage ? ["Coverage", esc(s.coverage)] : null,
+    ].filter(Boolean);
 
-    contact() {
-      const c = $("#contact-image");
-      if (c && IM.contact?.image) c.innerHTML = img(IM.contact.image, { ar: 4 / 5, sizes: "30vw" });
-      initForm();
-    },
-  };
+    main.innerHTML = `
+      <section class="title-card" data-hd="dark" aria-labelledby="story-title">
+        <figure class="title-card__img" style="view-transition-name:${vtName(s.slug)}">${img(s.cover, { eager: true, sizes: "100vw", widths: [800, 1200, 1800, 2400] })}</figure>
+        <div class="title-card__copy wrap">
+          <div class="title-card__top"><a class="link link--light" href="stories.html"><span aria-hidden="true">←</span> All stories</a>${sampleTag(s, "Sample story · temporary images")}</div>
+          <h1 id="story-title">${esc(s.title)}</h1>
+          <dl class="title-card__meta">${metaRow.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        </div>
+      </section>
+      <section class="story-intro wrap" aria-label="Introduction">
+        <p class="label">Story ${pad(idx + 1)} · ${scenes.length} scenes · ${esc(storyRange(s))}</p>
+        <p data-rise>${esc(s.intro)}</p>
+      </section>
+      <nav class="scenebar" aria-label="Scenes in this story">
+        <ol>${scenes.map((sc) => `<li><a href="#scene-${esc(sc.id)}"><span>${esc(sc.time)}</span>${esc(sc.title)}</a></li>`).join("")}${filmInScenes ? "" : `<li><a href="#scene-film"><span>▶</span>The film</a></li>`}</ol>
+        <span class="scenebar__progress" aria-hidden="true"></span>
+      </nav>
+      ${scenes.map(sceneHTML).join("")}
+      ${filmScene}
+      <section class="after-story" data-hd="dark" aria-label="What's next">
+        ${next && next !== s ? `<a class="next" href="${storyUrl(next)}">
+          <div class="next__img" style="view-transition-name:${vtName(next.slug)}">${img(next.cover, { sizes: "(min-width: 760px) 45vw, 100vw" })}</div>
+          <div class="next__copy">
+            <p class="label">Next story · S${pad(stories.indexOf(next) + 1)} · ${esc(next.place)}</p>
+            <h2>${esc(next.title)} <span aria-hidden="true">→</span></h2>
+            <p>${esc(next.intro)}</p>
+          </div>
+        </a>` : ""}
+        <div class="after-story__enq wrap">
+          <p>Your day isn't on the timeline yet.</p>
+          <a class="btn" href="contact.html">Start your enquiry ${ARROW}</a>
+        </div>
+      </section>`;
+    $(".title-card", main).classList.add("is-in");
+    initSheets(main);
 
-  /* ---------------------------------------------------------------------------
-     Enquiry form
-     --------------------------------------------------------------------------- */
+    // Scene bar: active scene, light/dark, progress through the story
+    const bar = $(".scenebar", main);
+    const barLinks = $$("a", bar);
+    const targets = barLinks.map((a) => $(a.getAttribute("href")));
+    document.documentElement.style.scrollPaddingTop = "calc(var(--hd-h) + 64px)";
+    storyScroll = () => {
+      const y = bar.getBoundingClientRect().bottom + 40;
+      let k = -1;
+      targets.forEach((t, j) => { if (t && t.getBoundingClientRect().top <= y) k = j; });
+      barLinks.forEach((a, j) => { a.classList.toggle("is-active", j === k); if (j === k) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      if (k >= 0) { const a = barLinks[k]; const ol = a.closest("ol"); const left = a.offsetLeft - ol.clientWidth / 2 + a.offsetWidth / 2; if (Math.abs(ol.scrollLeft - left) > 40) ol.scrollLeft = left; }
+      bar.classList.toggle("on-dark", darkUnder(bar.getBoundingClientRect().top + bar.offsetHeight / 2));
+      const first = targets[0], last = $(".after-story", main);
+      if (first && last) {
+        const a = window.scrollY + first.getBoundingClientRect().top, b = window.scrollY + last.getBoundingClientRect().top - window.innerHeight;
+        bar.style.setProperty("--p", clamp((window.scrollY - a) / Math.max(1, b - a), 0, 1).toFixed(3));
+      }
+    };
+  }
+  let storyScroll = null;
+
+  /* Contact sheet: pick a frame to see it larger. Arrow keys move along the roll. */
+  const sheetBlocks = [];
+  function sheetHTML(b) {
+    const frames = b.frames || [];
+    if (!frames.length) return "";
+    sheetBlocks.push(b);
+    const code = (i) => `${pad(1)}${String.fromCharCode(65 + i)}`;
+    return `<div class="wrap"><div class="sheet" data-sheet="${sheetBlocks.length - 1}">
+      <div class="sheet__head"><span class="label">Contact sheet — ${esc(b.label || "")}</span><span class="label">${frames.length} frames</span></div>
+      <figure class="sheet__view" aria-live="polite">
+        <div class="frame">${img(frames[0], { ar: 4 / 3, sizes: "(min-width: 760px) 50vw, 92vw" })}</div>
+        <figcaption class="cap"><span class="label" data-sheet-code>${code(0)}</span><span data-sheet-cap>${esc(frames[0].caption || "")}</span></figcaption>
+      </figure>
+      <div class="sheet__grid" role="toolbar" aria-label="Frames on this contact sheet">
+        ${frames.map((f, i) => `<button class="sheet__f" type="button" data-i="${i}" aria-pressed="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-label="Frame ${code(i)}: ${esc(f.caption || f.alt)}">
+          <span class="frame">${img(f, { ar: 1, sizes: "160px", widths: [200, 360] })}</span><span>${code(i)}</span>${LOOP}</button>`).join("")}
+      </div>
+      <p class="sheet__hint">Choose a frame to look closer. Arrow keys move along the roll.</p>
+    </div></div>`;
+  }
+  function initSheets(scope) {
+    $$("[data-sheet]", scope).forEach((sheet) => {
+      const block = sheetBlocks[+sheet.dataset.sheet];
+      if (!block) return;
+      const btns = $$(".sheet__f", sheet);
+      const view = $(".sheet__view .frame", sheet);
+      const select = (i, focus) => {
+        btns.forEach((b, k) => { b.setAttribute("aria-pressed", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+        view.innerHTML = img(block.frames[i], { ar: 4 / 3, sizes: "(min-width: 760px) 50vw, 92vw" });
+        settleImages(view);
+        $("[data-sheet-cap]", sheet).textContent = block.frames[i].caption || "";
+        $("[data-sheet-code]", sheet).textContent = `01${String.fromCharCode(65 + i)}`;
+        if (focus) btns[i].focus();
+      };
+      btns.forEach((b) => b.addEventListener("click", () => select(+b.dataset.i)));
+      $(".sheet__grid", sheet).addEventListener("keydown", (e) => {
+        const cur = btns.findIndex((b) => b.getAttribute("aria-pressed") === "true");
+        const map = { ArrowRight: cur + 1, ArrowDown: cur + 3, ArrowLeft: cur - 1, ArrowUp: cur - 3, Home: 0, End: btns.length - 1 };
+        if (!(e.key in map)) return;
+        e.preventDefault();
+        select(clamp(map[e.key], 0, btns.length - 1), true);
+      });
+    });
+  }
+
+  /* =============================================================================
+     FILMS
+     ============================================================================= */
+  function renderFilms() {
+    const feat = filmBySlug(home.film) || films[0];
+    const featHost = $("[data-film-feature]");
+    if (featHost && feat) featHost.innerHTML = filmBlock(feat);
+    const list = $("[data-reels]");
+    if (list) list.innerHTML = films.filter((f) => f !== feat).map((f, i) => {
+      const st = f.story ? storyBySlug(f.story) : null;
+      return `<li class="reel-row" data-rise>
+        <span class="reel-row__no">R${pad(i + 2)}</span>
+        <div class="reel-row__text">
+          <h3>${esc(f.title)}</h3>
+          <span class="label">${esc(f.kind)} · ${esc(f.place)}${preview && f.sample ? " · sample" : ""}</span>
+          ${st ? `<a class="link link--light" href="${storyUrl(st)}">From the story “${esc(st.title)}” ${ARROW}</a>` : ""}
+        </div>
+        ${filmFrame(f, { sizes: "(min-width: 760px) 45vw, 100vw" })}
+      </li>`;
+    }).join("");
+  }
+
+  /* =============================================================================
+     ABOUT
+     ============================================================================= */
+  function renderAbout() {
+    const host = $("[data-about-frames]");
+    if (!host) return;
+    const a = IM.about || {};
+    // With a real studio portrait: portrait large, a wedding frame inset.
+    // Without one: the wedding frame alone — no empty placeholder box on the page.
+    host.innerHTML = a.portrait
+      ? `<div class="frame" data-wipe style="aspect-ratio:4/5">${img(a.portrait, { ar: 4 / 5, sizes: "(min-width: 860px) 40vw, 80vw" })}</div>
+         ${a.frame ? `<div class="about__inset"><div class="frame">${img(a.frame, { ar: 3 / 4, sizes: "20vw" })}</div></div>` : ""}`
+      : `<div class="frame" data-wipe style="aspect-ratio:4/5">${img(a.frame, { ar: 4 / 5, sizes: "(min-width: 860px) 40vw, 80vw" })}</div>`;
+  }
+
+  /* =============================================================================
+     ENQUIRY
+     ============================================================================= */
   function initForm() {
     const form = $("#enquiry-form");
     if (!form) return;
     const date = $("#f-date"), tbc = $("#f-date-tbc"), approx = $("#f-approx-wrap");
+    const slate = $("[data-slate-date]");
     date.min = new Date().toISOString().slice(0, 10);
+
+    // Carry the date over from the invitation on the home page
+    const q = new URLSearchParams(location.search);
+    if (q.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(q.get("date"))) date.value = q.get("date");
+    if (q.get("tbc")) tbc.checked = true;
+
+    const pretty = (d) => new Date(`${d}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const syncSlate = () => { if (slate) slate.textContent = tbc.checked ? "Date — to be fixed" : date.value ? `Date — ${pretty(date.value)}` : "Date —"; };
     const setError = (input, msg) => {
       const err = $(`#${input.id}-error`);
       if (err) err.textContent = msg;
@@ -586,16 +694,18 @@
       date.disabled = tbc.checked;
       if (tbc.checked) { date.value = ""; setError(date, ""); }
       approx.hidden = !tbc.checked;
+      syncSlate();
     };
     tbc.addEventListener("change", syncDate);
+    date.addEventListener("input", syncSlate);
     syncDate();
 
     const rules = [
       ["f-name", (v) => (v.trim().length < 2 ? "Please tell us your name." : "")],
       ["f-email", (v) => (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "Please enter a valid email address." : "")],
       ["f-phone", (v) => (v.replace(/\D/g, "").length < 8 ? "Please add a phone or WhatsApp number we can reach you on." : "")],
-      ["f-date", (v) => (!tbc.checked && !v ? "Choose your wedding date, or tick “Not confirmed yet”." : "")],
       ["f-city", (v) => (v.trim().length < 2 ? "Let us know the city or venue." : "")],
+      ["f-date", (v) => (!tbc.checked && !v ? "Choose your wedding date, or tick “Not confirmed yet”." : "")],
     ];
     const validate = () => {
       let first = null;
@@ -628,10 +738,12 @@
       const endpoint = (IM.form && IM.form.endpoint) || "";
       const btn = $('button[type="submit"]', form);
       if (!endpoint) {
-        // PREVIEW MODE — no form service connected (see IM.form.endpoint in content.js).
-        // Nothing is sent; the success state says so plainly.
+        // NOT CONNECTED — no form service yet (see IM.form.endpoint in content.js).
+        // Nothing is sent; the next screen says so plainly.
         return showDone(data, false);
       }
+      // CONNECT A BACKEND HERE: IM.form.endpoint receives a POST of FormData
+      // (Formspree, Getform, Basin, or your own server that returns 2xx on success).
       btn.disabled = true; $(".btn__text", btn).textContent = "Sending…";
       try {
         const res = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
@@ -646,40 +758,59 @@
     function showDone(data, delivered) {
       const first = String(data.get("name") || "").trim().split(/\s+/)[0];
       const d = data.get("date");
-      const when = d ? new Date(`${d}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : (String(data.get("approximate_date") || "").trim() || "Date to be confirmed");
+      const when = d ? pretty(d) : (String(data.get("approximate_date") || "").trim() || "Date to be fixed");
       const where = String(data.get("city") || "").trim();
-      const ig = studio.instagram ? `<a class="btn" href="${esc(studio.instagram)}" target="_blank" rel="noopener">Message us on Instagram ${arrow}</a>` : "";
+      const ig = studio.instagram ? `<a class="btn" href="${esc(studio.instagram)}" target="_blank" rel="noopener">Message us on Instagram ${ARROW}</a>` : "";
       const mail = studio.email ? `<a class="btn btn--ghost" href="mailto:${esc(studio.email)}">Email the studio</a>` : "";
       const box = document.createElement("div");
       box.className = "done"; box.tabIndex = -1; box.setAttribute("role", "status");
       box.innerHTML = `
-        <span class="slate">${delivered ? "Enquiry sent" : "Your page is drafted"}</span>
-        <div class="done__chapter">
-          <span class="slate">A new chapter · ${esc(when)} · ${esc(where)}</span>
+        <p class="label">${delivered ? "Enquiry sent" : "Your clip is ready — but not sent"}</p>
+        <div class="done__clip">
+          <span class="label">New clip · ${esc(when)}${where ? ` · ${esc(where)}` : ""}</span>
           <h2>${first ? `${esc(first)}'s` : "Your"} <em>wedding day</em></h2>
-          <span class="hand">${esc(String(data.get("looking_for") || ""))}</span>
+          <span class="label">${esc(String(data.get("looking_for") || ""))}</span>
         </div>
         ${delivered
-          ? `<p>Thank you — we've received your enquiry and will reply soon with availability and next steps.</p>
-             <div class="done__actions"><a class="btn" href="stories.html">Keep reading the stories ${arrow}</a></div>`
-          : `<p class="notice"><strong>This enquiry has not been sent.</strong> Online enquiries aren't connected yet, so the studio hasn't received these details. To reach Inciting Minds today, please send a message directly.</p>
+          ? `<p>Thank you — we've received your enquiry and will reply with availability and next steps.</p>
+             <div class="done__actions"><a class="btn" href="stories.html">Keep reading the stories ${ARROW}</a></div>`
+          : `<p class="notice"><strong>This enquiry has not been sent.</strong> Online enquiries aren't connected yet, so the studio hasn't received these details. To reach Inciting Minds today, please message them directly.</p>
              <div class="done__actions">${ig}${mail}<button class="btn btn--ghost" type="button" data-edit>Back to the form</button></div>`}`;
       form.hidden = true;
       form.after(box);
       box.focus();
-      box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      box.scrollIntoView({ behavior: scrollBehavior, block: "center" });
       $("[data-edit]", box)?.addEventListener("click", () => { box.remove(); form.hidden = false; $("#f-name").focus(); });
     }
   }
 
-  /* ---------------------------------------------------------------------------
+  /* =============================================================================
      Boot
-     --------------------------------------------------------------------------- */
-  renderers[page]?.();
-  buildDayline();
-  initSheets();
+     ============================================================================= */
+  let cutScroll = null;
+  if (page === "home") { renderHome(); cutScroll = renderCut(); }
+  if (page === "stories") renderStories();
+  if (page === "story") renderStory();
+  if (page === "films") renderFilms();
+  if (page === "about") renderAbout();
+  if (page === "contact") initForm();
+  wireLinks($("main") || document);
   settleImages();
-  observeReveals();
-  updateHeader();
+  observe();
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      updateHeader();
+      cutScroll?.();
+      storyScroll?.();
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  window.addEventListener("load", onScroll);
   onScroll();
 })();

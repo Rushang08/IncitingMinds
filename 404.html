@@ -4,100 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Page not found — Inciting Minds</title>
-  <meta name="description" content="This page could not be found.">
-  <meta name="theme-color" content="#eee7da">
-  <!-- Social preview: once the site has its own domain, make og:image an absolute URL.
-       Replace /assets/img/og-image.jpg with a real Inciting Minds photograph (1200×630). -->
+  <meta name="description" content="Inciting Minds photographs and films weddings and pre-weddings in Ahmedabad, since 2017. Your wedding, in the order you'll remember it.">
+  <meta name="theme-color" content="#15110e">
+  <!-- Social preview: once the site has its own domain, make og:image an absolute URL
+       and replace /assets/img/og-image.jpg with a real Inciting Minds photograph (1200×630). -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Inciting Minds">
   <meta property="og:title" content="Page not found — Inciting Minds">
-  <meta property="og:description" content="This page could not be found.">
+  <meta property="og:description" content="Inciting Minds photographs and films weddings and pre-weddings in Ahmedabad, since 2017. Your wedding, in the order you'll remember it.">
   <meta property="og:image" content="/assets/img/og-image.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_IN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Page not found — Inciting Minds">
-  <meta name="twitter:description" content="This page could not be found.">
-  <meta name="twitter:image" content="/assets/img/og-image.jpg">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com"><!-- TEMPORARY: remove once real photos are hosted locally -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..500,0..100,0..1;1,9..144,300..500,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Kalam:wght@400&display=swap">
   <link rel="stylesheet" href="/assets/css/styles.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>document.documentElement.classList.add("js")</script>
   <script src="/assets/js/content.js" defer></script>
   <script src="/assets/js/main.js" defer></script>
 </head>
-<body data-page="404" data-tone="dawn">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="/index.html" aria-label="Inciting Minds — home"><span class="brand__mark">Inciting <em>Minds</em></span><span class="brand__est">Ahmedabad · est. 2017</span></a>
-      <nav class="nav" aria-label="Main">
-        <ul class="nav__list">
-          <li><a class="nav__link" href="/stories.html">Stories</a></li>
-          <li><a class="nav__link" href="/films.html">Films</a></li>
-          <li><a class="nav__link" href="/about.html">About</a></li>
-        </ul>
-        <a class="btn nav__cta" href="/contact.html">Enquire</a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="menu-toggle__text">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><span></span><span></span></span></button>
-      </nav>
-    </div>
+<body data-page="404">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="hd" data-hd-bar>
+    <a class="hd__mark" href="/index.html" aria-label="Inciting Minds — home"><span class="hd__name">Inciting Minds</span><span class="hd__meta">Ahmedabad · est. 2017</span></a>
+    <nav class="hd__nav" aria-label="Main"><a href="/stories.html">Stories</a><a href="/films.html">Films</a><a href="/about.html">About</a><a class="hd__cta" href="/contact.html">Enquire</a></nav>
+    <button class="hd__menu" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
   </header>
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="menu" id="menu" hidden>
     <nav aria-label="Mobile">
-      <ol>
-        <li><a href="/index.html">Home <span class="slate">The opening</span></a></li>
-        <li><a href="/stories.html">Stories <span class="slate">The journal</span></a></li>
-        <li><a href="/films.html">Films <span class="slate">Screening room</span></a></li>
-        <li><a href="/about.html">About <span class="slate">The studio</span></a></li>
-        <li><a href="/contact.html">Enquire <span class="slate">Your day</span></a></li>
-      </ol>
+      <a href="/index.html"><span>00:00</span>Home</a>
+      <a href="/stories.html"><span>01:00</span>Stories</a>
+      <a href="/films.html"><span>02:00</span>Films</a>
+      <a href="/about.html"><span>03:00</span>About</a>
+      <a href="/contact.html"><span>04:00</span>Enquire</a>
     </nav>
-    <div class="mobile-menu__foot">
-      <a class="link" data-link="instagram" href="https://www.instagram.com/weddingsbyim/">Instagram <span class="arrow" aria-hidden="true">→</span></a>
-      <span class="slate" style="color:#b7ab9b">Ahmedabad · since 2017</span>
-    </div>
+    <p class="menu__foot"><a data-link="instagram" data-text href="#">Instagram</a></p>
   </div>
-  <main id="main">
-    <section class="lost wrap">
-      <div>
-        <span class="slate">Error 404 · frame missing from the roll</span>
-        <h1>This page <em>wandered off.</em></h1>
-        <p class="muted">It may have moved, or the link might be out of date.</p>
-        <div class="btns"><a class="btn" href="/index.html">Back to the beginning <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn--ghost" href="/stories.html">Read the stories</a></div>
-      </div>
-    </section>
-  </main>
-  <footer class="site-footer">
+
+  <main id="main" class="lost" data-hd="dark">
     <div class="wrap">
-      <div class="endcard">
-        <span class="slate">— End of reel —</span>
-        <p class="endcard__mark">Inciting <em>Minds</em></p>
-        <p>Wedding photography and films, made in Ahmedabad since 2017. Weddings and pre-weddings first; commercial and event work too.</p>
+      <p class="label">Error 404 · frame missing</p>
+      <h1>This frame didn't <em>make the cut.</em></h1>
+      <p>The page may have moved, or the link is out of date.</p>
+      <div class="lost__actions"><a class="btn" href="/index.html">Back to the beginning <span aria-hidden="true">→</span></a><a class="link link--light" href="/stories.html">See the stories</a></div>
+    </div>
+  </main>
+  <footer class="end" data-hd="dark">
+    <div class="end__top wrap">
+      <p class="label"><span class="rec" aria-hidden="true"></span>Final frame · 23:59</p>
+      <p class="end__line">Every wedding ends somewhere quiet. <em>Ours start with a message.</em></p>
+      <a class="btn btn--light" href="/contact.html">Start your enquiry <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="end__grid wrap">
+      <nav class="end__col" aria-label="Footer">
+        <p class="label">The site</p>
+        <a href="/stories.html">Stories</a><a href="/films.html">Films</a><a href="/about.html">About</a><a href="/contact.html">Enquire</a>
+      </nav>
+      <div class="end__col">
+        <p class="label">Find us</p>
+        <a data-link="instagram" data-text href="#">Instagram</a>
+        <span data-optional><a data-link="email" data-text href="#">Email</a></span>
+        <span data-optional><a data-link="whatsapp" data-text href="#">WhatsApp</a></span>
       </div>
-      <div class="footer__grid">
-        <ul>
-          <li><a href="/stories.html">Stories</a></li>
-          <li><a href="/films.html">Films</a></li>
-          <li><a href="/about.html">About</a></li>
-          <li><a href="/contact.html">Enquire</a></li>
-        </ul>
-        <ul>
-          <li><a data-link="instagram" data-text href="https://www.instagram.com/weddingsbyim/">@weddingsbyim</a></li>
-          <li data-optional><a data-link="email" data-text href="#">Email</a></li>
-          <li data-optional><a data-link="whatsapp" href="#">WhatsApp</a></li>
-        </ul>
-        <div class="footer__small">
-          <span>© <span data-year>2026</span> Inciting Minds · Ahmedabad, Gujarat</span>
-          <span data-preview-note hidden>Preview build — photographs are temporary placeholders, not Inciting Minds' work.</span>
-        </div>
+      <div class="end__col">
+        <p class="label">Studio</p>
+        <p>Wedding &amp; pre-wedding photography and films. Ahmedabad, Gujarat. Since 2017.</p>
       </div>
+    </div>
+    <div class="end__mark wrap" aria-hidden="true">Inciting Minds</div>
+    <div class="end__base wrap">
+      <span>© <span data-year>2026</span> Inciting Minds</span>
+      <span data-preview-note hidden>Preview build — every photograph is a temporary stock image, not Inciting Minds' work. Stories and films are samples.</span>
     </div>
   </footer>
-  <noscript><p class="wrap" style="padding-block:2rem">Some galleries on this site need JavaScript. You can also see our work on <a href="https://www.instagram.com/weddingsbyim/">Instagram</a>.</p></noscript>
 </body>
 </html>
