@@ -15,7 +15,7 @@ Deploy by uploading the folder to any static host (Netlify, Vercel, Cloudflare P
 
 ## Concept — "Lights. Camera. A lifetime."
 
-A cinematic, dark site: warm ink background, paper-white text, warm light `#f3dcb5` and a sindoor red accent. Photographs carry the colour.
+A light, warm site: ivory pages, dark ink text and one sindoor-red accent. Photographs carry the colour. Only the photograph-led moments go dark — the opening, story title cards, the film band and the full-screen viewer (`.theme-dark` scope in `styles.css`).
 
 **The opening** (home) is a short three-beat sequence on one real wedding photograph — about 3.5 seconds, skippable, and the enquiry links are usable from the first frame:
 
@@ -62,6 +62,6 @@ Everything to replace is marked `temp: true`, `sample: true`, `placeholder: true
 ## Notes
 
 - Fonts (Google Fonts): Instrument Serif (display), Geist (text), Geist Mono (labels/times), Kalam (handwritten notes only).
-- Colours: ink `#15110e`, paper `#f6f2eb`, warm light `#f3dcb5`, sindoor `#c7321c` / `#ec5a3d`.
+- Colours: ivory `#fbf7f0`, ink text `#1f1a16`, muted `#62574d`, accent `#b13a1d`, sindoor `#c3361b`. Dark scopes: `#15110e` with `#f6f2eb` text and `#f3dcb5` warm light. In the CSS, `--ink` is always the surface and `--paper` the text.
 - Motion respects `prefers-reduced-motion` (no opening sequence, no light reveals, instant jumps); no scroll locking, no autoplaying sound, no pop-ups.
 - Page-to-page dissolves and story photos that carry into gallery pages use the native View Transitions API where supported.
