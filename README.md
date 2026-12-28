@@ -5,11 +5,13 @@ Wedding photography & cinematography studio, Ahmedabad (since 2017).
 A static site with no build step and no dependencies: plain HTML, CSS and JavaScript.
 
 ```
-npm run dev      # http://localhost:8081  (tiny Node static server, server.mjs)
+npm run dev      # http://localhost:8081  (tiny Node static server, scripts/dev-server.mjs)
 ```
 
 Deploy by uploading the folder to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages, cPanel…).
-`server.mjs`, `package.json` and `README.md` are only needed for local development.
+`scripts/`, `package.json` and `README.md` are only needed for local development.
+
+**Vercel:** import the repo with Framework Preset **Other**, no build command, no output directory. Don't put a `server.js`/`server.mjs` in the project root — Vercel would run it as a function instead of serving the static files.
 
 ## Structure
 

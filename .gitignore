@@ -1,0 +1,9 @@
+# Local-only copies and packages (not part of the site)
+deploy/
+*.zip
+
+# Claude Code / editor settings
+.claude/
+
+# macOS
+.DS_Store

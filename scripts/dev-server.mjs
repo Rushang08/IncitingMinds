@@ -1,12 +1,13 @@
-// Tiny zero-dependency static server for local development.
+// Tiny zero-dependency static server for LOCAL DEVELOPMENT ONLY.
 // Run: npm run dev  →  http://localhost:8081
-// The site itself is plain HTML/CSS/JS and can be deployed to any static host as-is.
+// It lives in /scripts on purpose: a server file in the project root (server.mjs)
+// makes Vercel run it as a serverless function instead of hosting the static files.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = fileURLToPath(new URL("..", import.meta.url)); // project root
 const port = Number(process.env.PORT) || 8081;
 const types = {
   ".html": "text/html; charset=utf-8",
