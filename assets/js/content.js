@@ -1,5 +1,5 @@
 /* =============================================================================
-   INCITING MINDS — "A DAY YOU CAN RETURN TO"
+   INCITING MINDS — "LIGHTS. CAMERA. A LIFETIME."
    SITE CONTENT & CONFIGURATION
    -----------------------------------------------------------------------------
    This is the ONE file to edit when replacing content. Every image, moment,
@@ -51,15 +51,19 @@ window.IM = {
      HOME
      --------------------------------------------------------------------------- */
   home: {
-    /* 1 · Opening — a layered arrangement of three photographs */
+    /* 1 · Opening — "Lights. Camera. A lifetime."
+         Lights  — a warm beam reveals `image`
+         Camera  — a focus frame settles on `frame` (x, y, w, h as 0–1 of the image)
+         Action  — the still opens into the site
+       Pick a landscape photograph. Adjust `frame` so it sits on the detail that
+       matters, and `focus` so phones (portrait crop) keep that detail in view. */
     opening: {
-      main: { src: "https://images.unsplash.com/photo-1621801306185-8c0ccf9c8eb8", alt: "Close on a couple's joined hands: her mehndi, red bangles, his embroidered sleeve", focus: [0.55, 0.5], temp: true },
-      second: { src: "https://images.unsplash.com/photo-1599462616558-2b75fd26a283", alt: "The groom kisses the bride's forehead just after the vows", focus: [0.5, 0.35], temp: true },
-      detail: { src: "https://images.unsplash.com/photo-1722078497443-8b8797381034", alt: "An ivory safa with a gold chain, waiting on a table", temp: true },
-      note: "the moment just after",
+      image: { src: "https://images.unsplash.com/photo-1722952934531-8e6b39c6f928", alt: "A bride and groom look at each other beneath an arch of warm lights", focus: [0.56, 0.4], temp: true },
+      frame: { x: 0.39, y: 0.16, w: 0.33, h: 0.4 },
+      caption: "The look between them",
     },
 
-    /* 2 · The wedding day, unfolding — the album timeline.
+    /* 2 · The wedding day, in chapters — a timeline visitors can scroll or choose from.
        Add, remove or reorder moments; the timeline is generated from this list.
          time "HH:MM" (24h), in order through the day
          title / line / note — chapter name, one caption, a small handwritten note
@@ -116,7 +120,7 @@ window.IM = {
     /* 5 · Featured film (slug from films below) */
     film: "under-the-lights",
 
-    /* 6 · The future memory — the same photograph, returned to over the years.
+    /* 6 · A lifetime — the same photograph, returned to over the years.
        The image repeats on purpose: it is one memory, revisited. */
     future: {
       image: { src: "https://images.unsplash.com/photo-1724847665609-c648e04dda32", alt: "A couple walk through a garden strung with evening lights", temp: true },
@@ -140,6 +144,8 @@ window.IM = {
       line: "Every ritual, and the people around it.",
       text: "We follow the whole day — the getting ready, the ceremony, the family, the dancing — and photograph it as it happens, so the people in it look like themselves.",
       keep: "An edited collection of the day, in the order it happened, to look through and print for years.",
+      expect: ["A conversation before the day about your rituals and the people who matter", "Candid moments first; a little direction for portraits when you want it", "Photographs edited in the order the day happened"],
+      work: { href: "stories.html?c=wedding", label: "See wedding work" },
       images: [
         { src: "https://images.unsplash.com/photo-1587012521796-6359d3678f2a", alt: "Women in red and gold saris gather around the bride, laughing", temp: true },
         { src: "https://images.unsplash.com/photo-1605009188444-6e07f066cf49", alt: "Mehndi-covered hands adjusting a pearl ring", temp: true },
@@ -150,6 +156,8 @@ window.IM = {
       line: "The sound of the day, not only the sight of it.",
       text: "Vows, speeches, the dhol at the baraat, your grandmother's laugh. A film keeps the voices and the movement that a photograph can only suggest.",
       keep: "A wedding film cut in the order of the day, made to be watched again — not just once.",
+      expect: ["Vows, speeches and music recorded as they happen", "A film cut in the order of the day, with its own sound", "Photography and film can be booked together"],
+      work: { href: "films.html", label: "Watch the films" },
       images: [
         { src: "https://images.unsplash.com/photo-1722952934531-8e6b39c6f928", alt: "The bride and groom smile beneath strings of warm lights", temp: true },
         { src: "https://images.unsplash.com/photo-1670296047577-36c2c1281a85", alt: "The groom dances with one arm raised during the baraat", temp: true },
@@ -160,6 +168,8 @@ window.IM = {
       line: "Just the two of you, before everyone else arrives.",
       text: "An unhurried shoot somewhere that means something to you — photographs, a short film, or both. It's also a good way to get comfortable with us before the big day.",
       keep: "Photographs and/or a short film of the two of you, before the wedding.",
+      expect: ["A place you choose together — somewhere that means something to you", "An unhurried pace, with time to get comfortable", "Photographs, a short film, or both"],
+      work: { href: "stories.html?c=pre-wedding", label: "See pre-wedding work" },
       images: [
         { src: "https://images.unsplash.com/photo-1735052712425-f44a4d4b6cd7", alt: "A couple embrace under a red lattice structure, framed by leaves", temp: true },
         { src: "https://images.unsplash.com/photo-1735052713120-2323c8ac72e9", alt: "The bride twirls in her lehenga on a quiet road", temp: true },
@@ -193,7 +203,7 @@ window.IM = {
       category: "Wedding",
       personal: "her grandmother's ring, worn again",
       title: "Two days in December",
-      couple: "Aanya & Kabir",   // SAMPLE NAMES
+      couple: "",   // ADD real names only with the couple's permission
       place: "Ahmedabad",
       season: "Winter",
       days: "2 days",
@@ -398,6 +408,38 @@ window.IM = {
       poster: { src: "https://images.unsplash.com/photo-1753947674135-f7ffb57356e9", alt: "Film still: a couple stroll hand in hand through a garden", temp: true },
     },
   ],
+
+  /* ---------------------------------------------------------------------------
+     HOW WE WORK — short and honest. Edit in the studio's own words.
+     --------------------------------------------------------------------------- */
+  approach: [
+    { title: "We get to know you first", text: "Before the day we talk about your celebrations, your families and what you'd like to remember, so nothing important is a surprise to us." },
+    { title: "Real moments come first", text: "Most of the day we watch and wait rather than pose. The best photographs are usually the ones nobody planned." },
+    { title: "You don't have to perform", text: "If you're not used to a camera, that's normal. We keep direction light and quick, and step back when you need us to." },
+    { title: "Made to return to", text: "Photographs and films are edited in the order the day happened, so years later they still feel like your day — not a highlight reel of someone else's." },
+  ],
+
+  /* ---------------------------------------------------------------------------
+     FAQ — only answers backed by real studio information.
+     `placeholder: true` = the studio still needs to confirm this answer. The
+     page shows a neutral "we'll confirm this when you enquire" style answer;
+     REPLACE `answer` with the real policy and remove `placeholder`.
+     --------------------------------------------------------------------------- */
+  faq: [
+    { q: "How early should we enquire?", answer: "As soon as you know your date — or even before it's fixed. Tell us roughly when, and we'll let you know whether we're available.", placeholder: true /* ADD the studio's usual booking lead time */ },
+    { q: "Where are you based, and do you travel?", answer: "We're based in Ahmedabad, Gujarat. If your wedding is somewhere else, tell us where when you enquire and we'll talk it through.", placeholder: true /* ADD travel areas / destination policy */ },
+    { q: "What does wedding coverage include?", answer: "It depends on your celebrations — which events, how many days, and whether you'd like photography, a film or both. We shape it around your wedding when we talk.", placeholder: true /* ADD what a typical package includes */ },
+    { q: "When will we receive our photographs and film?", answer: "We'll give you a timeline when we discuss your wedding.", placeholder: true /* ADD real delivery timelines */ },
+    { q: "Do you shoot pre-weddings and films as well as photographs?", answer: "Yes. Inciting Minds offers wedding photography, wedding films and pre-wedding shoots — on their own or together." },
+    { q: "How do we start?", answer: "Send an enquiry with your date (or roughly when), your city or venue and what you're interested in. You can also message us on Instagram." },
+  ],
+
+  /* ---------------------------------------------------------------------------
+     KIND WORDS — REAL, VERIFIED client reviews only. Leave empty until then;
+     the "Kind words" section stays hidden while this list is empty.
+       { quote: "…", name: "First names", event: "Wedding · Ahmedabad", year: 2024 }
+     --------------------------------------------------------------------------- */
+  reviews: [],
 
   /* ---------------------------------------------------------------------------
      ABOUT & ENQUIRY
