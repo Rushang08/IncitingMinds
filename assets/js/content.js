@@ -1,6 +1,7 @@
 /* =============================================================================
-   INCITING MINDS — "LIGHTS. CAMERA. A LIFETIME."
-   SITE CONTENT & CONFIGURATION
+   INCITING MINDS — SITE CONTENT & CONFIGURATION
+   Portfolio-first: weddings lead; baby showers & celebrations and
+   commercial & events each have their own page.
    -----------------------------------------------------------------------------
    This is the ONE file to edit when replacing content. Every image, moment,
    story, film and contact detail lives here. No build step: save and reload.
@@ -51,19 +52,46 @@ window.IM = {
      HOME
      --------------------------------------------------------------------------- */
   home: {
-    /* 1 · Opening — "Lights. Camera. A lifetime."
-         Lights  — a warm beam reveals `image`
-         Camera  — a focus frame settles on `frame` (x, y, w, h as 0–1 of the image)
-         Action  — the still opens into the site
-       Pick a landscape photograph. Adjust `frame` so it sits on the detail that
-       matters, and `focus` so phones (portrait crop) keep that detail in view. */
-    opening: {
-      image: { src: "https://images.unsplash.com/photo-1722952934531-8e6b39c6f928", alt: "A bride and groom look at each other beneath an arch of warm lights", focus: [0.56, 0.4], temp: true },
-      frame: { x: 0.39, y: 0.16, w: 0.33, h: 0.4 },
-      caption: "The look between them",
+    /* 1 · Hero — the couple. `main` is the large photograph (portrait works best),
+       `side` a smaller one beside it. `focus: [x, y]` keeps faces in frame. */
+    hero: {
+      main: { src: "https://images.unsplash.com/photo-1781154108609-4a647223f50c", alt: "A groom holds his bride close; she rests her head on his chest, yellow flowers in her hair", focus: [0.5, 0.35], temp: true },
+      side: { src: "https://images.unsplash.com/photo-1769776820288-6323be041a1f", alt: "A bride and groom in garlands smile at each other beneath palm trees", focus: [0.5, 0.3], temp: true },
     },
 
-    /* 2 · The wedding day, in chapters — a timeline visitors can scroll or choose from.
+    /* 2 · Three doors — the kinds of work, weddings first */
+    doors: [
+      { id: "weddings", title: "Weddings", line: "Photography, films and pre-wedding shoots — every ritual, and the people around it.", href: "weddings.html", cta: "Explore weddings",
+        image: { src: "https://images.unsplash.com/photo-1764286954620-28029fbae9b6", alt: "A bride and groom lean their heads together, wearing heavy floral garlands", focus: [0.5, 0.4], temp: true } },
+      { id: "celebrations", title: "Baby showers & celebrations", line: "The blessings, the family and the small rituals — photographed gently.", href: "celebrations.html", cta: "See celebrations",
+        image: { src: "https://images.unsplash.com/photo-1587012521796-6359d3678f2a", alt: "Women in red and gold saris gather close, laughing together", focus: [0.5, 0.4], temp: true } },
+      { id: "commercial", title: "Commercial & events", line: "Corporate and commercial events, covered calmly and delivered ready to use.", href: "commercial.html", cta: "Work with us",
+        image: { src: "https://images.unsplash.com/photo-1722078514112-8fc9f3dc332e", alt: "A folded ivory and gold safa resting on a table in soft light", focus: [0.5, 0.5], temp: true } },
+    ],
+
+    /* 3 · Recent work on the home page — first slug is the featured story */
+    table: ["winter-wedding-ahmedabad", "pre-wedding-walk", "haldi-morning", "baraat-at-dusk", "mehndi-evening"],
+
+    /* 4 · Featured film (slug from films below) */
+    film: "under-the-lights",
+  },
+
+  /* ---------------------------------------------------------------------------
+     WEDDINGS PAGE (weddings.html)
+     --------------------------------------------------------------------------- */
+  weddings: {
+    hero: {
+      main: { src: "https://images.unsplash.com/photo-1722953544597-57a8ba8eed44", alt: "A bride and groom stand in front of a floral stage decorated in red and gold", focus: [0.5, 0.35], temp: true },
+      side: { src: "https://images.unsplash.com/photo-1735052712425-f44a4d4b6cd7", alt: "A couple embrace under a red lattice structure, framed by leaves", focus: [0.6, 0.5], temp: true },
+    },
+    /* PACKAGES — set `from` to a real starting price (e.g. "₹1,50,000") to show it.
+       While "", the page explains that coverage is quoted per wedding. */
+    packages: {
+      from: "", // ADD a real "starting from" price, or leave "" to hide it
+      note: "Every wedding is different — how many events, how many days, photography, film or both. Tell us about yours and we'll send a quote that fits it.",
+    },
+
+    /* The wedding day, in chapters — a timeline visitors can scroll or choose from.
        Add, remove or reorder moments; the timeline is generated from this list.
          time "HH:MM" (24h), in order through the day
          title / line / note — chapter name, one caption, a small handwritten note
@@ -113,34 +141,47 @@ window.IM = {
         detail: { src: "https://images.unsplash.com/photo-1722952934708-749c22eb2e58", alt: "The couple stand together under warm string lights at night", temp: true },
       },
     ],
-
-    /* 3 · Stories shown on the home page — first slug is the featured story */
-    table: ["winter-wedding-ahmedabad", "pre-wedding-walk", "haldi-morning", "baraat-at-dusk", "mehndi-evening"],
-
-    /* 5 · Featured film (slug from films below) */
-    film: "under-the-lights",
-
-    /* 6 · A lifetime — the same photograph, returned to over the years.
-       The image repeats on purpose: it is one memory, revisited. */
-    future: {
-      image: { src: "https://images.unsplash.com/photo-1724847665609-c648e04dda32", alt: "A couple walk through a garden strung with evening lights", temp: true },
-      returns: [
-        { when: "The night itself", text: "You're too busy being in it to notice the lights in the trees." },
-        { when: "A few weeks later", text: "The photographs arrive. You see your father's face during the pheras for the first time." },
-        { when: "An anniversary", text: "You play the film again, and laugh at the same uncle at the same second." },
-        { when: "Years from now", text: "Someone who wasn't there yet asks who everyone is. You tell them the whole day." },
-      ],
-    },
   },
 
   /* ---------------------------------------------------------------------------
-     SERVICES — shown on the home page and on services.html
-     `images` are two existing photographs per service. `enquire` pre-selects
-     the service on the enquiry form.
+     BABY SHOWERS & CELEBRATIONS PAGE (celebrations.html)
+     --------------------------------------------------------------------------- */
+  celebrations: {
+    hero: { src: "https://images.unsplash.com/photo-1587012521796-6359d3678f2a", alt: "Women in red and gold saris gather close, laughing together", focus: [0.5, 0.4], temp: true },
+    /* EDIT — list only the celebrations the studio actually covers */
+    types: [
+      { title: "Baby showers", text: "Godh bharai and the rituals around it — the blessings from elders, the family gathered close, and the parents-to-be in the middle of it all. We keep it gentle, so nobody has to pose for hours.", enquire: { type: "Baby shower" } },
+      // ADD other celebrations you cover, e.g. { title: "…", text: "…", enquire: { type: "Something else" } },
+    ],
+    /* ADD real baby-shower / celebration photographs here (same format as other images).
+       While empty, the page shows a short honest note instead of a gallery. */
+    gallery: [],
+  },
+
+  /* ---------------------------------------------------------------------------
+     COMMERCIAL & EVENTS PAGE (commercial.html)
+     --------------------------------------------------------------------------- */
+  commercial: {
+    hero: { src: "https://images.unsplash.com/photo-1722078514112-8fc9f3dc332e", alt: "A folded ivory and gold safa resting on a table in soft light", focus: [0.5, 0.5], temp: true },
+    /* EDIT — describe only the commercial work the studio actually takes on */
+    types: [
+      { title: "Corporate & commercial events", text: "Photography and video coverage of your event — the people, the moments on stage and off it — edited and delivered ready to share.", enquire: { type: "Commercial / corporate event" } },
+      // ADD e.g. { title: "Brand shoots", text: "…", enquire: { type: "Commercial / corporate event" } },
+    ],
+    /* ADD client / brand names ONLY with permission, e.g. ["Brand A", "Company B"]. Empty = hidden. */
+    clients: [],
+    /* ADD real commercial / event photographs. Empty = a short honest note instead. */
+    gallery: [],
+  },
+
+  /* ---------------------------------------------------------------------------
+     WEDDING SERVICES — shown on weddings.html
+     `images` are two photographs per service. `enquire` pre-selects the event
+     type (and what's needed) on the enquiry form.
      --------------------------------------------------------------------------- */
   services: [
     {
-      id: "photography", title: "Wedding photography", enquire: "Wedding photography",
+      id: "photography", title: "Wedding photography", enquire: { type: "Wedding", need: "Photography" },
       line: "Every ritual, and the people around it.",
       text: "We follow the whole day — the getting ready, the ceremony, the family, the dancing — and photograph it as it happens, so the people in it look like themselves.",
       keep: "An edited collection of the day, in the order it happened, to look through and print for years.",
@@ -152,7 +193,7 @@ window.IM = {
       ],
     },
     {
-      id: "films", title: "Wedding films", enquire: "Wedding film",
+      id: "films", title: "Wedding films", enquire: { type: "Wedding", need: "Film" },
       line: "The sound of the day, not only the sight of it.",
       text: "Vows, speeches, the dhol at the baraat, your grandmother's laugh. A film keeps the voices and the movement that a photograph can only suggest.",
       keep: "A wedding film cut in the order of the day, made to be watched again — not just once.",
@@ -164,7 +205,7 @@ window.IM = {
       ],
     },
     {
-      id: "pre-wedding", title: "Pre-wedding shoots", enquire: "Pre-wedding shoot",
+      id: "pre-wedding", title: "Pre-wedding shoots", enquire: { type: "Pre-wedding" },
       line: "Just the two of you, before everyone else arrives.",
       text: "An unhurried shoot somewhere that means something to you — photographs, a short film, or both. It's also a good way to get comfortable with us before the big day.",
       keep: "Photographs and/or a short film of the two of you, before the wedding.",
@@ -425,13 +466,16 @@ window.IM = {
      page shows a neutral "we'll confirm this when you enquire" style answer;
      REPLACE `answer` with the real policy and remove `placeholder`.
      --------------------------------------------------------------------------- */
+  /* `for` (optional) also shows a question on those pages: "celebrations", "commercial".
+     Every question appears on faq.html; wedding questions also appear on weddings.html. */
   faq: [
-    { q: "How early should we enquire?", answer: "As soon as you know your date — or even before it's fixed. Tell us roughly when, and we'll let you know whether we're available.", placeholder: true /* ADD the studio's usual booking lead time */ },
-    { q: "Where are you based, and do you travel?", answer: "We're based in Ahmedabad, Gujarat. If your wedding is somewhere else, tell us where when you enquire and we'll talk it through.", placeholder: true /* ADD travel areas / destination policy */ },
+    { q: "How early should we enquire?", answer: "As soon as you know your date — or even before it's fixed. Tell us roughly when, and we'll let you know whether we're available.", for: ["celebrations", "commercial"], placeholder: true /* ADD the studio's usual booking lead time */ },
+    { q: "Where are you based, and do you travel?", answer: "We're based in Ahmedabad, Gujarat. If your event is somewhere else, tell us where when you enquire and we'll talk it through.", for: ["celebrations", "commercial"], placeholder: true /* ADD travel areas / destination policy */ },
     { q: "What does wedding coverage include?", answer: "It depends on your celebrations — which events, how many days, and whether you'd like photography, a film or both. We shape it around your wedding when we talk.", placeholder: true /* ADD what a typical package includes */ },
     { q: "When will we receive our photographs and film?", answer: "We'll give you a timeline when we discuss your wedding.", placeholder: true /* ADD real delivery timelines */ },
     { q: "Do you shoot pre-weddings and films as well as photographs?", answer: "Yes. Inciting Minds offers wedding photography, wedding films and pre-wedding shoots — on their own or together." },
-    { q: "How do we start?", answer: "Send an enquiry with your date (or roughly when), your city or venue and what you're interested in. You can also message us on Instagram." },
+    { q: "Do you cover baby showers and commercial events too?", answer: "Yes. Weddings are most of our work, but we also photograph and film baby showers and commercial and corporate events. Tell us about yours when you enquire.", for: ["celebrations", "commercial"] },
+    { q: "How do we start?", answer: "Send an enquiry with your date (or roughly when), your city or venue and what kind of event it is. You can also message us on Instagram.", for: ["celebrations", "commercial"] },
   ],
 
   /* ---------------------------------------------------------------------------

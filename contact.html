@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Enquire — Inciting Minds Wedding Photography & Films</title>
-  <meta name="description" content="Inciting Minds — wedding photography, wedding films and pre-wedding shoots in Ahmedabad, since 2017. Lights. Camera. A lifetime.">
+  <title>Enquire — Inciting Minds Photography & Films</title>
+  <meta name="description" content="Inciting Minds — wedding photography and films in Ahmedabad since 2017, plus pre-wedding shoots, baby showers and commercial events.">
   <meta name="theme-color" content="#fbf7f0">
   <!-- Social preview: once the site has its own domain, make og:image an absolute URL
        and replace /assets/img/og-image.jpg with a real Inciting Minds photograph (1200×630). -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Inciting Minds">
-  <meta property="og:title" content="Enquire — Inciting Minds Wedding Photography & Films">
-  <meta property="og:description" content="Inciting Minds — wedding photography, wedding films and pre-wedding shoots in Ahmedabad, since 2017. Lights. Camera. A lifetime.">
+  <meta property="og:title" content="Enquire — Inciting Minds Photography & Films">
+  <meta property="og:description" content="Inciting Minds — wedding photography and films in Ahmedabad since 2017, plus pre-wedding shoots, baby showers and commercial events.">
   <meta property="og:image" content="/assets/img/og-image.jpg">
   <meta property="og:locale" content="en_IN">
   <meta name="twitter:card" content="summary_large_image">
@@ -30,17 +30,20 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="hd" data-hd-bar>
     <a class="hd__mark" href="index.html" aria-label="Inciting Minds — home"><span class="hd__name">Inciting Minds</span><span class="hd__meta">Ahmedabad · est. 2017</span></a>
-    <nav class="hd__nav" aria-label="Main"><a href="stories.html">Our work</a><a href="services.html">What we do</a><a href="about.html">How we work</a><a href="faq.html">FAQ</a><a class="hd__cta" href="contact.html" aria-current="page">Enquire</a></nav>
+    <nav class="hd__nav" aria-label="Main"><a href="weddings.html">Weddings</a><a href="celebrations.html">Celebrations</a><a href="commercial.html">Commercial</a><a href="stories.html">Our work</a><a href="about.html">About</a><a class="hd__cta" href="contact.html" aria-current="page">Enquire</a></nav>
     <button class="hd__menu" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
   </header>
   <div class="menu" id="menu" hidden>
     <nav aria-label="Mobile">
       <a href="index.html"><span>01</span>Home</a>
-      <a href="stories.html"><span>02</span>Our work</a>
-      <a href="services.html"><span>03</span>What we do</a>
-      <a href="about.html"><span>04</span>How we work</a>
-      <a href="faq.html"><span>05</span>FAQ</a>
-      <a href="contact.html"><span>06</span>Enquire about a date</a>
+      <a href="weddings.html"><span>02</span>Weddings</a>
+      <a href="celebrations.html"><span>03</span>Baby showers &amp; celebrations</a>
+      <a href="commercial.html"><span>04</span>Commercial &amp; events</a>
+      <a href="stories.html"><span>05</span>Our work</a>
+      <a href="films.html"><span>06</span>Films</a>
+      <a href="about.html"><span>07</span>About</a>
+      <a href="faq.html"><span>08</span>FAQ</a>
+      <a href="contact.html"><span>09</span>Check your date</a>
     </nav>
     <p class="menu__foot"><a data-link="instagram" data-text href="#">Instagram</a></p>
   </div>
@@ -48,14 +51,14 @@
   <main id="main">
     <section class="enq wrap" aria-labelledby="pg-title">
       <div class="enq__side">
-        <p class="label">Enquire about a date</p>
+        <p class="label">Check your date</p>
         <h1 id="pg-title">Tell us about <em>your day.</em></h1>
-        <p class="enq__lede">Share as much as you know. If the date isn't fixed yet, that's completely fine — tell us roughly when.</p>
+        <p class="enq__lede">A wedding, a baby shower or an event — share as much as you know. If the date isn't fixed yet, that's completely fine.</p>
         <figure class="enq__img" data-enq-image></figure>
         <ol class="enq__next">
           <li><span class="label">01</span>You send this — it takes about two minutes.</li>
           <li><span class="label">02</span>We reply about availability for your date.</li>
-          <li><span class="label">03</span>We talk through your celebrations and what you'd like.</li>
+          <li><span class="label">03</span>We talk it through and send a quote.</li>
         </ol>
         <div class="enq__direct">
           <p class="label">Or reach us directly</p>
@@ -88,8 +91,23 @@
               <input class="input" id="f-city" name="city" type="text" autocomplete="address-level2" required aria-describedby="f-city-error" placeholder="e.g. Ahmedabad">
               <span class="error" id="f-city-error" aria-live="polite"></span>
             </div>
+            <fieldset class="field field--full" aria-describedby="type-error">
+              <legend>What kind of event is it?<span class="req" aria-hidden="true">*</span></legend>
+              <div class="chips">
+                <label><input type="radio" name="event_type" value="Wedding"><span>Wedding</span></label>
+                <label><input type="radio" name="event_type" value="Pre-wedding"><span>Pre-wedding shoot</span></label>
+                <label><input type="radio" name="event_type" value="Baby shower"><span>Baby shower</span></label>
+                <label><input type="radio" name="event_type" value="Commercial / corporate event"><span>Commercial / corporate event</span></label>
+                <label><input type="radio" name="event_type" value="Something else"><span>Something else</span></label>
+              </div>
+              <span class="error" id="type-error" aria-live="polite"></span>
+            </fieldset>
+            <div class="field field--full" id="f-company-wrap" hidden>
+              <label for="f-company">Company or brand <span class="hint-inline">(optional)</span></label>
+              <input class="input" id="f-company" name="company" type="text" autocomplete="organization">
+            </div>
             <div class="field field--full">
-              <label for="f-date">Wedding date<span class="req" aria-hidden="true">*</span></label>
+              <label for="f-date">Event date<span class="req" aria-hidden="true">*</span></label>
               <input class="input" id="f-date" name="date" type="date" aria-describedby="f-date-error">
               <label class="check"><input type="checkbox" id="f-date-tbc" name="date_not_confirmed" value="yes"> Not confirmed yet</label>
               <div class="field" id="f-approx-wrap" hidden>
@@ -99,19 +117,18 @@
               <span class="error" id="f-date-error" aria-live="polite"></span>
             </div>
             <fieldset class="field field--full" aria-describedby="looking-error">
-              <legend>Which service are you interested in?<span class="req" aria-hidden="true">*</span></legend>
+              <legend>What would you like?<span class="req" aria-hidden="true">*</span></legend>
               <div class="chips">
-                <label><input type="radio" name="looking_for" value="Wedding photography"><span>Wedding photography</span></label>
-                <label><input type="radio" name="looking_for" value="Wedding film"><span>Wedding film</span></label>
+                <label><input type="radio" name="looking_for" value="Photography"><span>Photography</span></label>
+                <label><input type="radio" name="looking_for" value="Film"><span>Film</span></label>
                 <label><input type="radio" name="looking_for" value="Photography &amp; film"><span>Photography &amp; film</span></label>
-                <label><input type="radio" name="looking_for" value="Pre-wedding shoot"><span>Pre-wedding shoot</span></label>
                 <label><input type="radio" name="looking_for" value="Not sure yet"><span>Not sure yet</span></label>
               </div>
               <span class="error" id="looking-error" aria-live="polite"></span>
             </fieldset>
             <div class="field field--full">
-              <label for="f-message">A little about the two of you</label>
-              <span class="hint" id="f-message-hint">How you met, how many days, the moment you're most looking forward to — anything.</span>
+              <label for="f-message">Tell us about it</label>
+              <span class="hint" id="f-message-hint">How many days or events, roughly how many guests, the moment you're most looking forward to — anything.</span>
               <textarea class="textarea" id="f-message" name="message" rows="5" aria-describedby="f-message-hint"></textarea>
             </div>
             <div class="field field--full">
@@ -130,14 +147,14 @@
   </main>
   <footer class="end">
     <div class="end__top wrap">
-      <p class="label"><span class="rec" aria-hidden="true"></span> Lights. Camera. A lifetime.</p>
-      <p class="end__line">Some days deserve <em>a second screening.</em></p>
-      <a class="btn" href="contact.html">Enquire about your date <span aria-hidden="true">→</span></a>
+      <p class="label"><span class="rec" aria-hidden="true"></span> Inciting Minds · Ahmedabad · since 2017</p>
+      <p class="end__line">Tell us about <em>your day.</em></p>
+      <a class="btn" href="contact.html">Check your date <span aria-hidden="true">→</span></a>
     </div>
     <div class="end__grid wrap">
       <nav class="end__col" aria-label="Footer">
         <p class="label">Explore</p>
-        <a href="stories.html">Our work</a><a href="films.html">Films</a><a href="services.html">What we do</a><a href="about.html">How we work</a><a href="faq.html">FAQ</a><a href="contact.html">Enquire</a>
+        <a href="weddings.html">Weddings</a><a href="celebrations.html">Baby showers &amp; celebrations</a><a href="commercial.html">Commercial &amp; events</a><a href="stories.html">Our work</a><a href="films.html">Films</a><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Enquire</a>
       </nav>
       <div class="end__col">
         <p class="label">Say hello</p>
@@ -147,7 +164,7 @@
       </div>
       <div class="end__col">
         <p class="label">The studio</p>
-        <p>Wedding photography, wedding films and pre-wedding shoots. Based in Ahmedabad, Gujarat, since 2017.</p>
+        <p>Wedding photography and films, pre-wedding shoots, baby showers and commercial events. Based in Ahmedabad, Gujarat, since 2017.</p>
       </div>
     </div>
     <div class="end__mark wrap" aria-hidden="true">Inciting Minds</div>

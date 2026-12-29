@@ -1,5 +1,5 @@
 /* =============================================================================
-   INCITING MINDS — "LIGHTS. CAMERA. A LIFETIME."
+   INCITING MINDS — portfolio-first: weddings, celebrations, commercial
    No dependencies. All content comes from /assets/js/content.js (window.IM).
    ============================================================================= */
 (() => {
@@ -70,7 +70,23 @@
   const sampleTag = (s, text = "Sample story") => (preview && s.sample ? `<span class="tag">${text}</span>` : "");
   // Category marker: "Wedding", "Wedding · Haldi", "Pre-wedding"… (green for pre-wedding)
   const isPre = (s) => /^pre/i.test(s.category || "");
-  const catTag = (s) => (s.category ? `<span class="cat" data-cat="${isPre(s) ? "pre" : "wedding"}">${esc(s.category)}</span>` : "");
+  // Work categories: wedding · pre-wedding · celebrations · commercial (films are separate)
+  const catOf = (s) => {
+    const c = s.category || "";
+    if (/baby|shower|celebrat/i.test(c)) return "celebrations";
+    if (/commercial|corporate|event/i.test(c)) return "commercial";
+    return isPre(s) ? "pre-wedding" : "wedding";
+  };
+  const catTag = (s) => (s.category ? `<span class="cat" data-cat="${catOf(s) === "pre-wedding" ? "pre" : catOf(s)}">${esc(s.category)}</span>` : "");
+  // Enquiry links carry the event type (and what's needed) to the form
+  const enquireUrl = (e) => {
+    if (!e) return "contact.html";
+    const o = typeof e === "string" ? { type: e } : e;
+    const q = new URLSearchParams();
+    if (o.type) q.set("type", o.type);
+    if (o.need) q.set("need", o.need);
+    return `contact.html?${q}`;
+  };
   // What made this day personal — a short handwritten note. Sample stories carry
   // sample notes; replace them with real details (with the couple's permission).
   // Shown only for real (non-sample) stories, so no invented detail reads as fact.
@@ -144,7 +160,7 @@
         else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
       }
     });
-    window.matchMedia("(min-width: 821px)").addEventListener("change", (e) => { if (e.matches && menuOpen) setMenu(false); });
+    window.matchMedia("(min-width: 961px)").addEventListener("change", (e) => { if (e.matches && menuOpen) setMenu(false); });
   }
 
   /* ---------------------------------------------------------------------------
@@ -220,7 +236,7 @@
      ============================================================================= */
   function renderCut() {
     const host = $("[data-cut]");
-    const moments = home.cut || [];
+    const moments = (IM.weddings || {}).cut || [];
     if (!host || !moments.length) return;
     const section = host.closest("section");
     const n = moments.length;
@@ -386,80 +402,6 @@
   }
 
   /* =============================================================================
-     OPENING — "Lights. Camera. A lifetime."
-       lights  a warm beam crosses and the photograph comes up
-       camera  a focus frame settles on the detail that matters
-       action  the copy arrives and the still opens into the site
-     ~3.4s the first time in a session, ~0.9s after that. Skippable (button,
-     any key, scroll, wheel or touch). Header, links and the enquiry path are
-     usable from the first moment. Reduced motion: the final frame, no sequence.
-     ============================================================================= */
-  function initOpening() {
-    const open = $("[data-open]");
-    if (!open) return;
-    const op = home.opening || {};
-    const still = $("[data-open-still]", open);
-    if (!op.image || !still) return;
-    const fx = op.image.focus || [0.5, 0.5];
-    still.innerHTML = img(op.image, { eager: true, sizes: "100vw", widths: [800, 1200, 1800, 2400, 3000] });
-    const im = $("img", still);
-    im.style.objectPosition = `${fx[0] * 100}% ${fx[1] * 100}%`;
-    $("[data-open-caption]", open).textContent = op.caption || "";
-    const focus = $("[data-open-focus]", open);
-
-    // Map the focus frame from image coordinates to the cropped (object-fit: cover) view
-    const place = () => {
-      const W = still.clientWidth, H = still.clientHeight;
-      const iw = im.naturalWidth || 3, ih = im.naturalHeight || 2;
-      const sc = Math.max(W / iw, H / ih), dw = iw * sc, dh = ih * sc;
-      const ox = (W - dw) * fx[0], oy = (H - dh) * fx[1];
-      const f = op.frame || { x: 0.35, y: 0.25, w: 0.3, h: 0.4 };
-      let x = ox + f.x * dw, y = oy + f.y * dh, w = f.w * dw, h = f.h * dh;
-      // Keep the frame on screen: on narrow screens shrink it around its centre.
-      const cx = x + w / 2, cy = y + h / 2;
-      w = Math.min(w, W - 48); h = Math.min(h, H * 0.5);
-      x = clamp(cx - w / 2, 24, W - w - 24); y = clamp(cy - h / 2, 80, H - h - 40);
-      Object.assign(focus.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-      open.style.setProperty("--ox", `${((x + w / 2) / W * 100).toFixed(1)}%`);
-      open.style.setProperty("--oy", `${((y + h / 2) / H * 100).toFixed(1)}%`);
-    };
-    if (im.complete && im.naturalWidth) place(); else im.addEventListener("load", place, { once: true });
-    window.addEventListener("resize", place, { passive: true });
-
-    if (reduceMotion) { open.dataset.phase = "done"; return; }
-    let seen = false;
-    try { seen = sessionStorage.getItem("im-intro") === "1"; } catch (e) { /* private mode */ }
-    const skip = $("[data-open-skip]", open);
-    const timers = [];
-    const stops = ["keydown", "wheel", "touchstart", "scroll"];
-    const set = (phase) => { open.dataset.phase = phase; };
-    const finish = () => {
-      timers.forEach(clearTimeout);
-      set("done");
-      skip.hidden = true;
-      stops.forEach((ev) => window.removeEventListener(ev, finish));
-      try { sessionStorage.setItem("im-intro", "1"); } catch (e) { /* ignore */ }
-    };
-    const run = () => {
-      if (open.dataset.phase === "done") return;
-      if (seen) { set("action"); timers.push(setTimeout(finish, 900)); return; }
-      set("lights");
-      timers.push(setTimeout(() => set("camera"), 1400), setTimeout(() => set("action"), 2700), setTimeout(finish, 3500));
-    };
-    set("ready");
-    if (!seen) {
-      skip.hidden = false;
-      skip.addEventListener("click", finish);
-      stops.forEach((ev) => window.addEventListener(ev, finish, { passive: true, once: true }));
-    }
-    // Start once the photograph is ready (but never wait longer than 1.2s)
-    let started = false;
-    const go = () => { if (!started) { started = true; requestAnimationFrame(() => requestAnimationFrame(run)); } };
-    if (im.complete && im.naturalWidth) go(); else { im.addEventListener("load", go, { once: true }); im.addEventListener("error", go, { once: true }); }
-    timers.push(setTimeout(go, 1200));
-  }
-
-  /* =============================================================================
      WORK — shared story compositions (home "Our work" + the work page)
      ============================================================================= */
   const storyMeta = (s) => `<div class="frag__meta">${catTag(s)}<span class="label">${esc(s.place)} · ${esc(s.season)}</span>${sampleTag(s, "Sample")}</div>`;
@@ -498,26 +440,39 @@
   /* =============================================================================
      HOME
      ============================================================================= */
-  function renderHome() {
-    initOpening();
+  // Hero: a large photograph with a smaller one beside it (or a single image)
+  function renderHero() {
+    const sec = $("[data-hero]");
+    const host = sec && $("[data-hero-frames]", sec);
+    if (!host) return;
+    const key = sec.dataset.hero;
+    const h = (key === "home" ? home.hero : (IM[key] || {}).hero) || {};
+    const main = h.main || (h.src ? h : null);
+    const side = h.main ? h.side : null;
+    if (!main) { host.remove(); sec.classList.add("hero--text"); return; }
+    host.classList.toggle("is-single", !side);
+    host.innerHTML = `
+      <figure class="hero__main">${img(main, { ar: side ? 4 / 5 : 5 / 4, eager: true, sizes: "(min-width: 900px) 46vw, 100vw", widths: [600, 900, 1300, 1800, 2400] })}</figure>
+      ${side ? `<figure class="hero__side">${img(side, { ar: 3 / 4, eager: true, sizes: "(min-width: 900px) 18vw, 40vw", widths: [400, 600, 900] })}</figure>` : ""}`;
+  }
 
+  // Three doors: weddings, celebrations, commercial
+  function renderDoors() {
+    const host = $("[data-doors]");
+    if (!host) return;
+    host.innerHTML = (home.doors || []).map((d, i) => `
+      <a class="door door--${i + 1}" href="${esc(d.href)}">
+        <div class="door__img" data-wipe>${img(d.image, { ar: i === 0 ? 4 / 5 : 16 / 10, sizes: i === 0 ? "(min-width: 900px) 46vw, 100vw" : "(min-width: 900px) 30vw, 100vw", widths: [500, 800, 1200, 1600] })}</div>
+        <div class="door__text"><span class="door__no">${pad(i + 1)}</span><h3>${esc(d.title)}</h3><p>${esc(d.line)}</p><span class="frag__go">${esc(d.cta || "Explore")} ${ARROW}</span></div>
+      </a>`).join("");
+  }
+
+  function renderHome() {
     const table = $("[data-table]");
     if (table) table.innerHTML = (home.table || []).map(storyBySlug).filter(Boolean).map((s, i) => storyLayouts[i % storyLayouts.length](s)).join("");
 
     const reel = $("[data-reel]");
     if (reel) reel.innerHTML = filmBlock(filmBySlug(home.film) || films[0]);
-
-    // A lifetime — one photograph, returned to; the same print on purpose
-    const fut = home.future || {};
-    const list = $("[data-future]");
-    if (list) list.innerHTML = (fut.returns || []).map((r, i) => `<li data-rise style="--d:${(i * 0.1).toFixed(2)}s"><span class="label">${esc(r.when)}</span><p>${esc(r.text)}</p></li>`).join("");
-    const prints = $("[data-future-prints]");
-    if (prints && fut.image) {
-      const r = fut.returns || [];
-      const notes = [r[r.length - 1], null, r[0]].map((x) => (x ? x.when.toLowerCase() : ""));
-      prints.setAttribute("data-settle", "");
-      prints.innerHTML = [1, 2, 3].map((k) => `<figure class="future__print future__print--${k}"><div class="print__img">${img(fut.image, { ar: 4 / 5, sizes: "(min-width: 900px) 26vw, 60vw", widths: [400, 700, 1000], alt: "" })}</div>${notes[k - 1] ? `<figcaption>${esc(notes[k - 1])}</figcaption>` : ""}</figure>`).join("");
-    }
 
     const iDate = $("#i-date");
     if (iDate) {
@@ -525,6 +480,71 @@
       const tbc = $('.invite__form input[name="tbc"]');
       tbc.addEventListener("change", () => { iDate.disabled = tbc.checked; if (tbc.checked) iDate.value = ""; });
     }
+  }
+
+  // Stories filtered by category, e.g. data-stories="wedding,pre-wedding" data-limit="4"
+  function renderStoryLists() {
+    $$("[data-stories]").forEach((host) => {
+      const cats = host.dataset.stories.split(",");
+      const n = Number(host.dataset.limit) || Infinity;
+      const list = stories.filter((s) => cats.includes(catOf(s))).slice(0, n);
+      host.innerHTML = list.map((s, i) => storyLayouts[i % storyLayouts.length](s)).join("");
+    });
+  }
+
+  function renderPackages() {
+    const sec = $("[data-packages]");
+    if (!sec) return;
+    const pk = (IM.weddings || {}).packages || {};
+    const from = $("[data-pkg-from]", sec);
+    if (pk.from) { from.innerHTML = `<span class="label">Wedding packages from</span><strong>${esc(pk.from)}</strong>`; from.hidden = false; }
+    $("[data-pkg-note]", sec).textContent = pk.note || "";
+  }
+
+  // Celebrations / commercial: what we cover, a gallery (or an honest note), clients
+  function renderTypes() {
+    $$("[data-types]").forEach((host) => {
+      const list = (IM[host.dataset.types] || {}).types || [];
+      host.innerHTML = list.map((t, i) => `
+        <article class="type" data-rise style="--d:${(i * 0.08).toFixed(2)}s">
+          <span class="type__no">${pad(i + 1)}</span>
+          <h3>${esc(t.title)}</h3>
+          <p>${esc(t.text)}</p>
+          <a class="link" href="${enquireUrl(t.enquire)}">Check your date ${ARROW}</a>
+        </article>`).join("");
+    });
+  }
+  function renderGalleries() {
+    $$("[data-gallery]").forEach((host) => {
+      const key = host.dataset.gallery;
+      const list = (IM[key] || {}).gallery || [];
+      if (!list.length) {
+        // No real photographs yet: say so plainly instead of showing a fake gallery.
+        host.innerHTML = `<div class="empty"><p class="empty__title">Photographs coming soon.</p><p>We're adding recent ${key === "commercial" ? "commercial and event" : "baby shower"} work here. In the meantime, ask us and we'll share a recent gallery — or see more on Instagram.</p><div class="empty__actions"><a class="btn btn--ghost" href="${enquireUrl({ type: key === "commercial" ? "Commercial / corporate event" : "Baby shower" })}">Ask for a gallery</a><a class="link" data-link="instagram" href="#">Instagram ${ARROW}</a></div></div>`;
+        return;
+      }
+      host.innerHTML = `<div class="gal">${list.map((im, i) => `<figure class="gal__item" data-g="${i}" tabindex="0" role="button" aria-label="View larger: ${esc(im.alt || "")}">${img(im, { sizes: "(min-width: 900px) 30vw, 50vw", widths: [400, 700, 1000] })}</figure>`).join("")}</div>`;
+      initViewer(host, list);
+    });
+  }
+  function renderClients() {
+    const sec = $("[data-clients]");
+    const list = ((IM.commercial || {}).clients || []).filter(Boolean);
+    if (!sec || !list.length) return;
+    $("[data-clients-list]", sec).innerHTML = list.map((c) => `<li>${esc(c)}</li>`).join("");
+    sec.hidden = false;
+  }
+
+  // Phones: a small enquiry bar that appears once you've scrolled past the top
+  function initDock() {
+    const dock = $("[data-dock]");
+    if (!dock) return () => {};
+    const end = $(".end");
+    return () => {
+      const y = window.scrollY;
+      const nearEnd = end && end.getBoundingClientRect().top < window.innerHeight;
+      dock.classList.toggle("is-on", y > 480 && !nearEnd && !menuOpen);
+    };
   }
 
   /* =============================================================================
@@ -548,7 +568,7 @@
             ${full && s.keep ? `<p class="svc__keep"><span class="label">What it helps you keep</span>${esc(s.keep)}</p>` : ""}
             ${full && (s.expect || []).length ? `<p class="label">What to expect</p><ul class="svc__expect">${s.expect.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
             <div class="svc__links">
-              <a class="link" href="contact.html?service=${encodeURIComponent(s.enquire || s.title)}">Enquire ${ARROW}</a>
+              <a class="link" href="${enquireUrl(s.enquire)}">Check your date ${ARROW}</a>
               ${s.work ? `<a class="link" href="${esc(s.work.href)}">${esc(s.work.label)} ${ARROW}</a>` : ""}
             </div>
           </div>
@@ -566,14 +586,20 @@
     });
   }
   function renderFaq() {
-    const host = $("[data-faq]");
-    if (!host) return;
+    $$("[data-faq]").forEach((host) => {
+    // data-for="weddings" → wedding questions; "celebrations" / "commercial" → those tagged `for`
+    const key = host.dataset.for;
+    let list = IM.faq || [];
+    if (key === "weddings") list = list.filter((f) => !/baby showers and commercial/i.test(f.q));
+    else if (key) list = list.filter((f) => (f.for || []).includes(key));
+    if (!list.length) { host.closest("section")?.remove(); return; }
     // Answers marked `placeholder: true` in content.js still need the studio's confirmation.
-    host.innerHTML = (IM.faq || []).map((f, i) => `
+    host.innerHTML = list.map((f, i) => `
       <details class="faq__item"${i === 0 ? " open" : ""}${f.placeholder ? " data-placeholder" : ""}>
         <summary><span>${esc(f.q)}</span><i aria-hidden="true"></i></summary>
         <div class="faq__a"><p>${esc(f.answer)}</p></div>
       </details>`).join("");
+    });
   }
   function renderReviews() {
     // KIND WORDS — only real, verified reviews from IM.reviews. Empty = hidden.
@@ -591,14 +617,16 @@
     const host = $("[data-work]");
     if (!host) return;
     const items = [
-      ...stories.map((s) => ({ c: isPre(s) ? "pre-wedding" : "wedding", s })),
+      ...stories.map((s) => ({ c: catOf(s), s })),
       ...films.map((f) => ({ c: "films", f })),
     ];
-    const names = { all: "pieces of work", wedding: "weddings", "pre-wedding": "pre-weddings", films: "films" };
+    const names = { all: "pieces of work", wedding: "weddings", "pre-wedding": "pre-weddings", celebrations: "celebrations", commercial: "commercial projects", films: "films" };
+    // Hide categories that have nothing in them yet (add work in content.js and they appear)
+    $$("[data-filter] [data-c]").forEach((b) => { if (b.dataset.c !== "all" && !items.some((x) => x.c === b.dataset.c)) b.remove(); });
     const btns = $$("[data-filter] [data-c]");
     const count = $("[data-work-count]");
     let cur = new URLSearchParams(location.search).get("c");
-    if (!names[cur]) cur = "all";
+    if (!names[cur] || !btns.some((b) => b.dataset.c === cur)) cur = "all";
     const draw = () => {
       const list = items.filter((x) => cur === "all" || x.c === cur);
       let si = 0, fi = 0;
@@ -885,9 +913,18 @@
     const q = new URLSearchParams(location.search);
     if (q.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(q.get("date"))) date.value = q.get("date");
     if (q.get("tbc")) tbc.checked = true;
-    // …and the service chosen on the home page or the services page
-    const svc = q.get("service");
-    if (svc) { const r = $$('input[name="looking_for"]', form).find((x) => x.value.toLowerCase() === svc.toLowerCase()); if (r) r.checked = true; }
+    // …and the event type / what's needed, from any "Check your date" link
+    const pick = (name, val) => { if (!val) return; const r = $$(`input[name="${name}"]`, form).find((x) => x.value.toLowerCase() === val.toLowerCase()); if (r) r.checked = true; };
+    // Older links used ?service=Wedding%20film etc.
+    const legacy = { "wedding photography": ["Wedding", "Photography"], "wedding film": ["Wedding", "Film"], "photography & film": ["Wedding", "Photography & film"], "pre-wedding shoot": ["Pre-wedding", ""] }[(q.get("service") || "").toLowerCase()] || [];
+    pick("event_type", q.get("type") || legacy[0]);
+    pick("looking_for", q.get("need") || legacy[1]);
+
+    // Company field only for commercial enquiries
+    const company = $("#f-company-wrap");
+    const syncType = () => { const t = ($('input[name="event_type"]:checked', form) || {}).value || ""; if (company) company.hidden = !/commercial/i.test(t); };
+    form.addEventListener("change", (e) => { if (e.target.name === "event_type") { syncType(); $("#type-error").textContent = ""; } });
+    syncType();
 
     const pretty = (d) => new Date(`${d}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     const syncSlate = () => { if (slate) slate.textContent = tbc.checked ? "Date — to be fixed" : date.value ? `Date — ${pretty(date.value)}` : "Date —"; };
@@ -911,13 +948,17 @@
       ["f-email", (v) => (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "Please enter a valid email address." : "")],
       ["f-phone", (v) => (v.replace(/\D/g, "").length < 8 ? "Please add a phone or WhatsApp number we can reach you on." : "")],
       ["f-city", (v) => (v.trim().length < 2 ? "Let us know the city or venue." : "")],
-      ["f-date", (v) => (!tbc.checked && !v ? "Choose your wedding date, or tick “Not confirmed yet”." : "")],
+      ["f-date", (v) => (!tbc.checked && !v ? "Choose your event date, or tick “Not confirmed yet”." : "")],
     ];
     const validate = () => {
       let first = null;
       rules.forEach(([id, test]) => { const el = $(`#${id}`); const m = test(el.value); setError(el, m); if (m && !first) first = el; });
+      const types = $$('input[name="event_type"]', form);
+      const typeMsg = types.some((r) => r.checked) ? "" : "Choose what kind of event it is.";
+      $("#type-error").textContent = typeMsg;
+      if (typeMsg && !first) first = types[0];
       const radios = $$('input[name="looking_for"]', form);
-      const cov = radios.some((r) => r.checked) ? "" : "Choose what you're looking for.";
+      const cov = radios.some((r) => r.checked) ? "" : "Choose photography, film, both — or “Not sure yet”.";
       $("#looking-error").textContent = cov;
       if (cov && !first) first = radios[0];
       const consent = $("#f-consent");
@@ -966,6 +1007,9 @@
       const d = data.get("date");
       const when = d ? pretty(d) : (String(data.get("approximate_date") || "").trim() || "Date to be fixed");
       const where = String(data.get("city") || "").trim();
+      const type = String(data.get("event_type") || "");
+      const what = { Wedding: "wedding day", "Pre-wedding": "pre-wedding shoot", "Baby shower": "baby shower", "Commercial / corporate event": "event" }[type] || "day";
+      const company = String(data.get("company") || "").trim();
       const ig = studio.instagram ? `<a class="btn" href="${esc(studio.instagram)}" target="_blank" rel="noopener">Message us on Instagram ${ARROW}</a>` : "";
       const mail = studio.email ? `<a class="btn btn--ghost" href="mailto:${esc(studio.email)}">Email the studio</a>` : "";
       const box = document.createElement("div");
@@ -974,12 +1018,12 @@
         <p class="label">${delivered ? "Enquiry sent" : "Your enquiry is ready — but not sent"}</p>
         <div class="done__clip">
           <span class="label">Your enquiry · ${esc(when)}${where ? ` · ${esc(where)}` : ""}</span>
-          <h2>${first ? `${esc(first)}'s` : "Your"} <em>wedding day</em></h2>
-          <span class="label">${esc(String(data.get("looking_for") || ""))}</span>
+          <h2>${company ? esc(company) + "'s" : first ? `${esc(first)}'s` : "Your"} <em>${esc(what)}</em></h2>
+          <span class="label">${esc(type)} · ${esc(String(data.get("looking_for") || ""))}</span>
         </div>
         ${delivered
           ? `<p>Thank you — we've received your enquiry and will reply with availability and next steps.</p>
-             <div class="done__actions"><a class="btn" href="stories.html">Keep reading the stories ${ARROW}</a></div>`
+             <div class="done__actions"><a class="btn" href="stories.html">See more of our work ${ARROW}</a></div>`
           : `<p class="notice"><strong>This enquiry has not been sent.</strong> Online enquiries aren't connected yet, so the studio hasn't received these details. To reach Inciting Minds today, please message them directly.</p>
              <div class="done__actions">${ig}${mail}<button class="btn btn--ghost" type="button" data-edit>Back to the form</button></div>`}`;
       form.hidden = true;
@@ -994,10 +1038,12 @@
      Boot
      ============================================================================= */
   let cutScroll = null;
-  if (page === "home") { renderHome(); cutScroll = renderCut(); renderReviews(); }
-  if (page === "home" || page === "services") renderServices();
-  if (page === "home" || page === "about") renderApproach();
-  if (page === "faq") renderFaq();
+  renderHero();
+  if (page === "home") { renderHome(); renderDoors(); renderReviews(); }
+  if (page === "weddings") { cutScroll = renderCut(); renderServices(); renderStoryLists(); renderPackages(); }
+  if (page === "celebrations" || page === "commercial") { renderTypes(); renderGalleries(); renderClients(); }
+  if (page === "about") renderApproach();
+  renderFaq();
   if (page === "stories") renderWork();
   if (page === "story") renderStory();
   if (page === "films") renderFilms();
@@ -1006,6 +1052,7 @@
   wireLinks($("main") || document);
   settleImages();
   observe();
+  const dockScroll = initDock();
 
   let ticking = false;
   const onScroll = () => {
@@ -1015,6 +1062,7 @@
       ticking = false;
       updateHeader();
       cutScroll?.();
+      dockScroll();
       storyScroll?.();
     });
   };

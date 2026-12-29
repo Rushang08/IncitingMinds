@@ -13,42 +13,43 @@ Deploy by uploading the folder to any static host (Netlify, Vercel, Cloudflare P
 
 **Vercel:** import the repo with Framework Preset **Other**, no build command, no output directory. Don't put a `server.js`/`server.mjs` in the project root — Vercel would run it as a function instead of serving the static files.
 
-## Concept — "Lights. Camera. A lifetime."
+## Concept — portfolio-first, enquiry-led
 
-A light, warm site: ivory pages, dark ink text and one sindoor-red accent. Photographs carry the colour. Only the photograph-led moments go dark — the opening, story title cards, the film band and the full-screen viewer (`.theme-dark` scope in `styles.css`).
+Visitors come to answer four questions fast: is the work beautiful, are you free on my date, roughly what does it cost, can I trust you. The site is built around those, with the photographs doing the talking.
 
-**The opening** (home) is a short three-beat sequence on one real wedding photograph — about 3.5 seconds, skippable, and the enquiry links are usable from the first frame:
-
-1. **Lights** — a warm beam crosses and the photograph comes up out of the dark.
-2. **Camera** — a framing box settles on the detail that matters (set by `home.opening.frame` in `content.js`).
-3. **Action** — the headline completes and the still opens into the site.
-
-It plays once per browser session; later visits get a 0.9s version. Any key, scroll, wheel or touch, or the "Skip intro" button, ends it at once. With reduced motion it doesn't play at all.
-
-**The wedding day, in chapters** — a timeline of the day. On wide screens normal page scrolling moves through the moments (sticky, never locked); each moment can also be chosen on the filmstrip by click or arrow keys. On phones and tablets the chapters sit in a swipeable row. "Skip to our work" jumps past it.
+- **Light and calm:** ivory pages, dark ink text, one sindoor-red accent. Only the film band, story cover photos and the full-screen viewer go dark (`.theme-dark` scope in `styles.css`).
+- **Weddings first,** with two smaller doors: **Baby showers & celebrations** and **Commercial & events**.
+- **"Check your date" everywhere,** plus a small enquiry bar on phones (with WhatsApp once a number is set).
+- Minimal motion; respects `prefers-reduced-motion`. No autoplay sound, no pop-ups, no scroll locking.
 
 ## Structure
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home — opening, wedding-day chapters, our work, what we do, film, "a lifetime", how we work, kind words (hidden until real reviews exist), enquiry invitation |
-| `stories.html` | **Our work** — filter by All / Weddings / Pre-weddings / Films (`?c=wedding`, `?c=pre-wedding`, `?c=films`), varied editorial layouts |
-| `story.html?s=<slug>` | A wedding gallery in chapters. Any photo opens a full-screen viewer (arrow keys, swipe, Esc) |
-| `services.html` | **What we do** — wedding photography, wedding films, pre-wedding shoots: what each keeps, what to expect, related work |
+| `index.html` | Home — hero (the couple), three doors, recent work, featured film, how it works, kind words (hidden until real reviews exist), "check your date" |
+| `weddings.html` | Weddings — the wedding day in chapters (timeline), what we offer (photography, films, pre-wedding), wedding work, packages, FAQ |
+| `celebrations.html` | Baby showers & celebrations — what we cover, gallery (honest "coming soon" note while empty), FAQ |
+| `commercial.html` | Commercial & events — what we cover, how we work with businesses, clients (hidden while empty), gallery, FAQ |
+| `stories.html` | **Our work** — filter by category (`?c=wedding`, `pre-wedding`, `celebrations`, `commercial`, `films`); empty categories are hidden |
+| `story.html?s=<slug>` | A gallery in chapters. Any photo opens a full-screen viewer (arrow keys, swipe, Esc) |
 | `films.html` | Films (a player is only created when you press play) |
-| `about.html` | **How we work** — approach, the studio |
+| `about.html` | About — approach, the studio |
 | `faq.html` | FAQ |
-| `contact.html` | **Enquire** — form with validation and honest submit states. Prefill: `?date=YYYY-MM-DD`, `?tbc=1`, `?service=Wedding%20film` |
+| `contact.html` | **Enquire** — event type, date (or "not fixed yet"), photography/film, company for commercial. Honest submit states. Prefill: `?type=Wedding`, `?need=Film`, `?date=YYYY-MM-DD`, `?tbc=1` (old `?service=` links still work) |
+| `services.html` | Redirects to `weddings.html#services` so old links keep working |
 | `404.html` | Not-found page |
-| `assets/js/content.js` | **All content: opening, chapters, services, stories, films, approach, FAQ, reviews, contact details, form endpoint** |
-| `assets/js/main.js` | Rendering, opening sequence, timeline, work filter, gallery viewer, film player, form |
+| `assets/js/content.js` | **All content: home hero & doors, weddings, celebrations, commercial, services, stories, films, approach, FAQ, reviews, contact details, form endpoint** |
+| `assets/js/main.js` | Rendering, timeline, work filter, gallery viewer, film player, form, phone enquiry bar |
 | `assets/css/styles.css` | Design system and all styles |
 
 ## Before launch — replace these
 
 Everything to replace is marked `temp: true`, `sample: true`, `placeholder: true` or `ADD` in `assets/js/content.js`.
 
-1. **Photographs** — every image is a temporary Unsplash stock photo (`temp: true`), **not** Inciting Minds' work: the opening still, 6 chapter moments, service photos, "a lifetime" prints, story covers and frames, film posters, about and contact images. When you swap the opening still, adjust `home.opening.focus` and `home.opening.frame`.
+1. **Photographs** — every image is a temporary Unsplash stock photo (`temp: true`), **not** Inciting Minds' work: home hero and doors, page heroes, 6 chapter moments, service photos, story covers and frames, film posters, about and contact images.
+   - **Baby showers & commercial:** add real photos to `celebrations.gallery` and `commercial.gallery`, and a real hero for each.
+   - **Packages:** set `weddings.packages.from` to show a "starting from" price.
+   - **Clients:** `commercial.clients` (names only with permission).
 2. **Stories** (`sample: true`) — real titles, categories, places, seasons, intros, chapter names/times/text; couple names only with permission. Then remove `sample: true`.
 3. **Films** — a `youtube`, `vimeo` or `file` value per film (see the comment above `films`), real titles, optional `runtime` and running `order`. Until then each film shows "Film not online yet".
 4. **FAQ** — four answers are `placeholder: true` and need the studio's real policy: how early to book, travel/areas covered, what coverage includes, delivery timelines.
@@ -63,5 +64,5 @@ Everything to replace is marked `temp: true`, `sample: true`, `placeholder: true
 
 - Fonts (Google Fonts): Instrument Serif (display), Geist (text), Geist Mono (labels/times), Kalam (handwritten notes only).
 - Colours: ivory `#fbf7f0`, ink text `#1f1a16`, muted `#62574d`, accent `#b13a1d`, sindoor `#c3361b`. Dark scopes: `#15110e` with `#f6f2eb` text and `#f3dcb5` warm light. In the CSS, `--ink` is always the surface and `--paper` the text.
-- Motion respects `prefers-reduced-motion` (no opening sequence, no light reveals, instant jumps); no scroll locking, no autoplaying sound, no pop-ups.
+- Motion respects `prefers-reduced-motion` (no reveals, instant jumps); no scroll locking, no autoplaying sound, no pop-ups.
 - Page-to-page dissolves and story photos that carry into gallery pages use the native View Transitions API where supported.
